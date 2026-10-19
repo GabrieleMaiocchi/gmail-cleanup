@@ -1,0 +1,14 @@
+{
+  "name": "gmail-cleanup",
+  "description": "The Gmail Cleanup skill",
+  "owner": {
+    "name": "Gabriele Maiocchi"
+  },
+  "plugins": [
+    {
+      "name": "gmail-cleanup",
+      "source": "./",
+      "description": "Clean up and reorganize a Gmail mailbox with a Google Apps Script the owner installs once."
+    }
+  ]
+}
