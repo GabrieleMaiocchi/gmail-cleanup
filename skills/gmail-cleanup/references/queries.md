@@ -6,7 +6,7 @@ These are templates: fill the `<...>` placeholders with the person's senders (se
 
 - **Positive sender lists** (`from:(a.com OR b.com OR news@c.com)`) instead of long `-subject:(a OR b OR ...)` exclusions: filters often ignore long exclusions, even when search honors them.
 - Group subjects with parentheses: `subject:(invoice OR receipt)`. Watch out for ending up with `subject:(subject:(...`.
-- Every bulk deletion includes `-is:starred -has:userlabels`, plus `-is:important` when it selects by category rather than by an explicit list of senders (exception: disposable mail).
+- Deletions (`trash: true`) get `-is:starred -has:userlabels` from the script itself (only `-is:starred` with `evenIfLabeled`): do not write them. Add `-is:important` when a deletion selects by category rather than by an explicit list of senders (exception: disposable mail). Operations that only modify keep their own exclusions.
 - In search, sub-labels are written with a hyphen: `Work/Job alerts` → `label:work-job-alerts`. Excluding the parent label does not exclude its children: list them one by one.
 
 ## Basic labels
@@ -37,26 +37,26 @@ Two sibling labels (e.g. Travel/Bookings and Travel/Offers) must not overlap: ch
 
 ## Cleanup
 
-| Phase | Query | Action |
+| Operation | Query | Action |
 |---|---|---|
-| Promotions | `category:promotions -is:starred -is:important -has:userlabels -from:(<kept newsletters, all domains>)` | trash |
+| Promotions | `category:promotions -is:important -from:(<kept newsletters, all domains>)` | trash |
 | Important promotions (to review) | `category:promotions is:important -is:starred` | none: dryRun() counts it, run() does nothing |
-| Updates: noise | `category:updates -is:starred -has:userlabels from:(<noise senders>)` | trash |
-| Updates: old job alerts | `category:updates -is:starred -has:userlabels from:(<alert senders>) older_than:1m` | trash |
-| Updates: the rest (full path only) | `category:updates -is:starred -is:important -has:userlabels -from:(<transactional + kept newsletters, all domains>)` | trash |
-| Social | `category:social -is:starred -is:important -has:userlabels -subject:(password OR security OR "sign-in" OR code)` | trash |
+| Updates: noise | `category:updates from:(<noise senders>)` | trash |
+| Updates: old job alerts | `category:updates from:(<alert senders>) older_than:1m` | trash |
+| Updates: the rest (full path only) | `category:updates -is:important -from:(<transactional + kept newsletters, all domains>)` | trash |
+| Social | `category:social -is:important -subject:(password OR security OR "sign-in" OR code)` | trash |
 | Leftover newsletters | `from:(<list>)` | trash + filter with trash |
 
 ## Disposable mail
 
-Deleted even if labeled. Only starred messages and Invoices are excluded.
+Deleted even if labeled: these operations have `evenIfLabeled: true`. Only starred messages and Invoices are excluded. Invoices is excluded by its subject words as well as by its label, because the label is created in the same cycle and does not exist yet during the dry run.
 
 | Type | Query |
 |---|---|
-| Codes and OTPs | `subject:("verification code" OR "security code" OR "sign-in code" OR "login code" OR OTP OR "one-time") older_than:7d -is:starred` |
-| Shipping and delivery | `subject:(shipped OR shipment OR "out for delivery" OR delivered OR tracking) older_than:1m -is:starred -label:invoices` |
-| Sign-in alerts | `subject:("new sign-in" OR "security alert" OR "new login" OR "new device") older_than:3m -is:starred` |
-| Invitations to past events | `filename:invite.ics older_than:1m -is:starred` |
+| Codes and OTPs | `subject:("verification code" OR "security code" OR "sign-in code" OR "login code" OR OTP OR "one-time") older_than:7d` |
+| Shipping and delivery | `subject:(shipped OR shipment OR "out for delivery" OR delivered OR tracking) older_than:1m -label:invoices -subject:(invoice OR receipt OR "credit note")` |
+| Sign-in alerts | `subject:("new sign-in" OR "security alert" OR "new login" OR "new device") older_than:3m` |
+| Invitations to past events | `filename:invite.ics older_than:1m` |
 | Forgotten drafts | `in:drafts older_than:6m` (review only, never trashed by the script) |
 
 Never use the word "code" on its own: it also matches tax codes and booking codes. Order confirmations are kept.

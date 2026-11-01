@@ -1,3 +1,5 @@
+# On every push and pull request: run the tests and check that the build works.
+# When a release is published on GitHub: also attach the built files (zip and single file) to it.
 name: Test and release
 
 on:
@@ -7,7 +9,7 @@ on:
     types: [published]
 
 permissions:
-  contents: write
+  contents: write # needed to upload files to the release
 
 jobs:
   build:
@@ -17,6 +19,7 @@ jobs:
       - run: node test/code.test.js
       - run: bash build.sh
       - if: github.event_name == 'release'
+        # --clobber replaces files with the same name, so a release can be rebuilt
         run: gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber
         env:
           GH_TOKEN: ${{ github.token }}

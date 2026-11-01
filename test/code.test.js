@@ -1,61 +1,87 @@
 // Runs Code.gs against a fake Gmail: node test/code.test.js
+// Code.gs only talks to the outside world through the globals Gmail, ScriptApp and Utilities,
+// so the test defines small fakes of them, loads Code.gs and Config.gs into this process and
+// calls the functions as the owner would, checking the mailbox state after each one.
 const assert = require('assert');
-// Fake Gmail: messages with labelIds; q is "promo" or "paypal" or "in:trash" or ''.
+// Fake Gmail: 2500 promotions and 3 "paypal" messages, written by a person (to check that reports
+// hide people). A message is just its list of labels, as in the real API. The fake understands
+// four searches, "promo", "paypal", "in:trash" and '' (everything), plus the -is:starred and
+// -has:userlabels exclusions the script adds to deletions.
 const msgs = {};
 for (let i = 0; i < 2500; i++) msgs['p' + i] = { labelIds: ['INBOX', 'CATEGORY_PROMOTIONS'], kind: 'promo' };
 for (let i = 0; i < 3; i++) msgs['f' + i] = { labelIds: ['INBOX'], kind: 'paypal' };
 let labels = [{ id: 'INBOX', name: 'INBOX' }, { id: 'TRASH', name: 'TRASH' }], nextId = 1, filters = [], triggers = [];
-const match = (m, q) => !q || q === 'in:trash' || (q === 'promo' && m.kind === 'promo' && !m.labelIds.some(l => l.startsWith('Label_'))) || (q === 'paypal' && m.kind === 'paypal');
+const match = (m, q = '') => {
+  if (/-is:starred/.test(q) && m.labelIds.includes('STARRED')) return false;
+  if (/-has:userlabels/.test(q) && m.labelIds.some(l => l.startsWith('Label_'))) return false;
+  const base = q.replace(/-is:starred|-has:userlabels|[()]/g, '').trim();
+  return !base || base === 'in:trash' || base === m.kind;
+};
 let inserted = [];
-global.Utilities = { Charset: { UTF_8: 'UTF-8' }, base64EncodeWebSafe: s => Buffer.from(s).toString('base64url') };
+global.Utilities = { Charset: { UTF_8: 'UTF-8' }, DigestAlgorithm: { MD5: 'md5' }, base64EncodeWebSafe: s => Buffer.from(s).toString('base64url'),
+  computeDigest: (a, s) => [...require('crypto').createHash(a).update(s).digest()] };
+const props = {};
+global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) };
+// Only the parts of the Gmail API that Code.gs uses, with the same names and arguments.
 global.Gmail = { Users: {
-  getProfile: () => ({ emailAddress: 'owner@example.com' }),
+  getProfile: () => ({ emailAddress: 'owner@example.com', messagesTotal: Object.keys(msgs).length }),
   Messages: {
     list(_, o) {
       let ids = Object.keys(msgs).filter(id => {
         const m = msgs[id];
         if (!o.includeSpamTrash && m.labelIds.includes('TRASH')) return false;
-        if (o.q === 'in:trash' && !m.labelIds.includes('TRASH')) return false;
+        if (/in:trash/.test(o.q) && !m.labelIds.includes('TRASH')) return false;
         return match(m, o.q) && (o.labelIds || []).every(l => m.labelIds.includes(l));
       });
+      // Pages of maxResults, like the real API: the page token is just the next index.
       const start = +(o.pageToken || 0), end = start + o.maxResults;
       return { messages: ids.slice(start, end).map(id => ({ id })), nextPageToken: end < ids.length ? String(end) : undefined, resultSizeEstimate: ids.length };
     },
     insert(r) { inserted.push(r); },
-    get: (_, id) => ({ payload: { headers: [{ name: 'From', value: 'X <x@promo.com>' }, { name: 'Subject', value: 'Sale' }] } }),
+    get: (_, id) => ({ payload: { headers: msgs[id].kind === 'paypal'
+      ? [{ name: 'From', value: 'Mum <mum@gmail.com>' }, { name: 'Subject', value: 'Private' }]
+      : [{ name: 'From', value: 'X <x@promo.com>' }, { name: 'Subject', value: 'Sale' }] } }),
     batchModify(r) {
-      assert(r.ids.length <= 1000);
+      assert(r.ids.length <= 1000); // the real API refuses more
       r.ids.forEach(id => { const m = msgs[id];
         m.labelIds = m.labelIds.filter(l => !(r.removeLabelIds || []).includes(l)).concat((r.addLabelIds || []).filter(l => !m.labelIds.includes(l))); });
     },
   },
   Labels: {
     list: () => ({ labels: labels.slice() }),
-    create(r) { const l = { id: 'Label_' + nextId++, name: r.name }; labels.push(l); return l; },
+    create(r) { const l = { id: 'Label_' + nextId++, name: r.name, color: r.color }; labels.push(l); return l; },
+    get: (_, id) => ({ messagesTotal: n(m => m.labelIds.includes(id)), messagesUnread: n(m => m.labelIds.includes(id) && m.labelIds.includes('UNREAD')) }),
     remove(_, id) { labels = labels.filter(l => l.id !== id); Object.values(msgs).forEach(m => m.labelIds = m.labelIds.filter(x => x !== id)); },
   },
-  Settings: { Filters: { list: () => ({ filter: filters }), create(f) { filters.push(f); } } },
+  Settings: {
+    Filters: { list: () => ({ filter: filters }), create(f) { filters.push(f); } },
+    getAutoForwarding: () => ({ enabled: false }), ForwardingAddresses: { list: () => ({}) },
+    getPop: () => ({ accessWindow: 'disabled' }), getImap: () => ({ enabled: true }),
+  },
 } };
 global.ScriptApp = {
   getProjectTriggers: () => triggers, deleteTrigger: t => triggers = triggers.filter(x => x !== t),
   newTrigger: fn => ({ timeBased: () => ({ onMonthDay: () => ({ atHour: () => ({ create: () => triggers.push({ getHandlerFunction: () => fn }) }) }) }) }),
 };
-console.log = () => {};
+let out = []; console.log = s => out.push(String(s)); // kept for the checks, not printed
+// Code.gs and Config.gs are not Node modules: they are run as plain scripts, as Apps Script does.
+// "var" instead of "const" makes CONFIG a global the test can change.
 const vm = require('vm'); const fs = require('fs'); const dir = __dirname + '/../skills/gmail-cleanup/assets/';
 vm.runInThisContext(fs.readFileSync(dir + 'Code.gs', 'utf8') + '\n' + fs.readFileSync(dir + 'Config.gs', 'utf8').replace('const CONFIG', 'var CONFIG'));
-const n = (pred) => Object.values(msgs).filter(pred).length;
-const lab = name => (labels.find(l => l.name === name) || {}).id;
+const n = (pred) => Object.values(msgs).filter(pred).length;  // how many messages match
+const lab = name => (labels.find(l => l.name === name) || {}).id; // a label's ID, by name
 
 CONFIG.sample = 5;
 CONFIG.operations = [{ name: 'Promos', query: 'promo', trash: true }, { name: 'Count only', query: 'paypal' }];
 dryRun(); dryRun(); // second run must reset, not double up or hide messages
 assert.strictEqual(n(m => m.labelIds.includes(lab('Gmail Cleanup/To trash'))), 2500, 'dryRun marks all promos, idempotent');
 assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 0, 'dryRun deletes nothing');
-msgs.p0.labelIds = msgs.p0.labelIds.filter(l => l !== lab('Gmail Cleanup/To trash')); // owner saves one
+msgs.p0.labelIds.push('STARRED'); // the owner saves one by starring it
 run();
 assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 2499, 'run trashes only marked');
-assert(!msgs.p0.labelIds.includes('TRASH'), 'saved message kept');
-assert.strictEqual(n(m => m.labelIds.includes(lab('Gmail Cleanup/To trash'))), 0, 'to-trash label emptied');
+assert(!msgs.p0.labelIds.includes('TRASH'), 'starred message kept');
+assert(!lab('Gmail Cleanup/To trash'), 'to-trash label removed');
+msgs.p0.labelIds.pop(); // unstarred, so the counts below stay round
 assert.strictEqual(n(m => m.labelIds.includes('INBOX') && m.kind === 'paypal'), 3, 'count-only op untouched');
 undo();
 assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 0, 'undo restores all');
@@ -65,12 +91,12 @@ assert(msgs.f0.labelIds.includes(lab('Finance')) && !msgs.f0.labelIds.includes('
 finish();
 assert(!lab('Gmail Cleanup') && !lab('Gmail Cleanup/Trashed'), 'finish removes service labels');
 CONFIG.filters = [{ query: 'q1', label: 'Work/Job alerts', archive: true, markRead: true }, { query: 'q2', trash: true }];
-createFilters(); createFilters();
+createFilters_(); createFilters_();
 assert.strictEqual(filters.length, 2, 'filters not duplicated');
 assert.deepStrictEqual(filters[0].action.removeLabelIds, ['INBOX', 'UNREAD']);
 assert(lab('Work') && lab('Work/Job alerts'), 'parent label created');
 assert.deepStrictEqual(filters[1].action, { addLabelIds: ['TRASH'] });
-enableMaintenance(); enableMaintenance();
+enableMaintenance_(); enableMaintenance_();
 assert.strictEqual(triggers.length, 1, 'one maintenance trigger');
 CONFIG.maintenance = [{ name: 'Promos', query: 'promo', trash: true }];
 maintenance();
@@ -79,4 +105,44 @@ assert.strictEqual(inserted.length, 1, 'maintenance report inserted');
 assert.deepStrictEqual(inserted[0].labelIds, ['INBOX', 'UNREAD']);
 assert(Buffer.from(inserted[0].raw, 'base64url').toString().includes('Promos: 2500 messages trashed'), 'report lists counts');
 disableMaintenance(); assert.strictEqual(triggers.length, 0);
+CONFIG.searches = ['paypal', 'category:social'];
+out = []; analyze(); const report = out.join('\n');
+assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 2500, 'analyze changes nothing');
+assert(report.includes('=== category:promotions') && report.includes('=== paypal'), 'default searches plus the extra ones');
+assert.strictEqual(report.split('=== category:social').length, 2, 'a repeated search runs once');
+assert(report.includes('people at gmail.com 3') && !report.includes('mum@') && !report.includes('Private'), 'people only counted');
+
+// One cycle: what gets a label in the same configuration is not trashed, and run() also
+// creates the filters and turns maintenance on.
+undo(); finish();
+CONFIG.operations = [{ name: 'Receipts', query: 'paypal', label: 'Receipts' }, { name: 'Everything', query: '', trash: true }];
+CONFIG.filters.push({ query: 'q3', label: 'Receipts' });
+dryRun();
+assert.strictEqual(n(m => m.labelIds.includes(lab('Gmail Cleanup/To trash'))), 2500, 'labeled messages not marked');
+run();
+assert(msgs.f0.labelIds.includes(lab('Receipts')) && !msgs.f0.labelIds.includes('TRASH'), 'labeled, not trashed');
+assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 2500, 'the rest trashed');
+assert.strictEqual(filters.length, 3, 'run creates only the new filter');
+assert.strictEqual(triggers.length, 1, 'run turns maintenance on');
+undo(); finish();
+CONFIG.operations = [{ name: 'Receipts', query: 'paypal', label: 'Receipts' }, { name: 'Codes', query: 'paypal', trash: true, evenIfLabeled: true }];
+dryRun();
+assert.strictEqual(n(m => m.labelIds.includes(lab('Gmail Cleanup/To trash'))), 3, 'evenIfLabeled marks labeled messages too');
+
+const color = name => (labels.find(l => l.name === name) || {}).color;
+assert(color('Finance') && color('Work') && color('Receipts'), 'new labels have a color');
+assert.notDeepStrictEqual(color('Finance'), color('Receipts'), 'top labels get different colors');
+assert.deepStrictEqual(color('Work/Job alerts'), color('Work'), 'sub-label takes the parent color');
+assert(!color('Gmail Cleanup') && !color('Gmail Cleanup/To trash'), 'service labels stay grey');
+// run() refuses marks made with other instructions.
+CONFIG.operations = CONFIG.operations.concat({ name: 'Extra', query: 'promo', trash: true });
+run();
+assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 0, 'run refuses after the instructions changed');
+assert.strictEqual(n(m => m.labelIds.includes(lab('Gmail Cleanup/To trash'))), 3, 'marks left as they were');
+
+// Deletions skip starred and labeled messages even when the query does not say so.
+msgs.p1.labelIds.push('STARRED');
+CONFIG.operations = [{ name: 'Promos', query: 'promo', trash: true }, { name: 'PayPal', query: 'paypal', trash: true }];
+dryRun();
+assert.strictEqual(n(m => m.labelIds.includes(lab('Gmail Cleanup/To trash'))), 2499, 'starred and labeled messages never marked');
 process.stdout.write('ALL CHECKS PASSED\n');

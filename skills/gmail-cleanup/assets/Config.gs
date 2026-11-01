@@ -1,45 +1,42 @@
-// Gmail Cleanup: configuration.
-// The assistant rewrites this whole file for every phase. The owner replaces
-// all of it and runs the function the assistant names.
+// FILE: Config.gs - paste it here, replacing EVERYTHING.
+// Gmail Cleanup: configuration. The assistant writes the whole file (usually twice: one for
+// the analysis, one for the cleanup). The owner replaces all of it and runs the function the
+// assistant names. Nothing in this file runs by itself: Code.gs reads it.
 //
 // Options shared by operations, filters and maintenance:
-//   label: 'Name' or 'Parent/Child'  (created if missing)
+//   label: 'Name' or 'Parent/Child'  (created if missing, with a color)
 //   archive: true                    (removes from the Inbox)
 //   markRead: true
 //   important: true | false
-//   trash: true
+//   trash: true                      (never touches starred messages, nor labeled ones: the script adds
+//                                     -is:starred -has:userlabels to the query by itself)
+//   evenIfLabeled: true              (with trash: labeled messages are trashed too, starred ones still not)
+//
+// Optional, with their defaults: limit: 20000 (maximum messages per operation, against a badly
+// written query), sample: 150 (messages examined for the senders in the reports).
 
 const CONFIG = {
-  // Maximum messages per operation: protects against a badly written query.
-  limit: 20000,
+  // Printed on the first line of every report: the owner checks they pasted the right file.
+  name: 'Configuration 1 of 2: analysis',
 
-  // How many messages to examine for the sender sample in the reports.
-  sample: 150,
-
-  // Searches run by analyze().
+  // Searches run by analyze(), on top of the default ones in Code.gs (promotions, updates, social,
+  // primary, unread, important, large, codes, invoices). They change nothing.
   searches: [
-    'category:promotions',
-    'category:updates',
-    'category:social',
-    'category:primary',
-    'is:unread',
-    'is:important',
-    'larger:10M',
-    'subject:("verification code" OR "security code" OR OTP)',
-    'subject:(invoice OR receipt)',
+    // 'from:(linkedin.com OR indeed.com)',
   ],
 
   // Operations run by dryRun() and run().
   // With trash: true, dryRun() only marks the messages with the label "Gmail Cleanup/To trash"
   // and run() trashes the marked ones. The other options are applied by run().
-  // Do not put operations that trash and operations that label the same messages
-  // in the same configuration.
+  // Messages that an operation here labels are never marked to trash, unless the trash
+  // operation has evenIfLabeled: true (disposable mail: codes, shipping notices, ...).
   operations: [
-    // { name: 'Promotions', query: 'category:promotions -is:starred -is:important -has:userlabels', trash: true },
     // { name: 'Finance', query: 'from:(paypal.com)', label: 'Finance' },
+    // { name: 'Promotions', query: 'category:promotions -is:important', trash: true },
+    // { name: 'Codes', query: 'subject:("verification code") older_than:7d', trash: true, evenIfLabeled: true },
   ],
 
-  // Filters created by createFilters(): they apply to incoming mail.
+  // Filters: they apply to incoming mail. run() creates them.
   // For mail already in the mailbox, add an operation with the same query.
   filters: [
     // { query: 'from:(paypal.com)', label: 'Finance' },
@@ -48,9 +45,10 @@ const CONFIG = {
     // { query: 'from:(notification@facebookmail.com)', trash: true },
   ],
 
-  // Operations run by maintenance(), which runs by itself every month after enableMaintenance().
-  // Same format as operations, but here trash: true trashes right away, with no dry run.
+  // Operations run by maintenance() on the first day of every month. run() switches it on
+  // when this list is not empty. Same format as operations, but here trash: true trashes
+  // right away, with no dry run.
   maintenance: [
-    // { name: 'Promotions', query: 'category:promotions older_than:7d -is:starred -is:important -has:userlabels -from:(...)', trash: true },
+    // { name: 'Promotions', query: 'category:promotions older_than:7d -is:important -from:(...)', trash: true },
   ],
 };

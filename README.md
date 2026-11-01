@@ -13,6 +13,8 @@ skills/gmail-cleanup/      the skill
   references/              installation guide, common senders, reference queries
   assets/                  the Apps Script files handed to the mailbox owner
 test/code.test.js          runs the script against a fake Gmail: node test/code.test.js
+test/live-test.gs          step-by-step test on a real throwaway Gmail account
+test/demo-mailbox.gs       fills a throwaway Gmail account with 1000 realistic messages, to rehearse the whole skill
 build.sh                   builds dist/ (zip + single file); GitHub Actions runs it and attaches the files to each release
 ```
 
@@ -58,8 +60,8 @@ $skill-installer install https://github.com/GabrieleMaiocchi/gmail-cleanup/tree/
 
 ## How it works
 
-Ask the AI to clean up your Gmail. It asks a few questions, hands over the script with installation instructions (about 10 minutes, from a computer) and then proceeds one phase at a time: the owner runs three review cycles in all (labels, deletions, maintenance). Every deletion goes through a dry run that touches nothing.
+Ask the AI to clean up your Gmail. It takes about 1 hour, from a computer, in five steps: a few questions, the installation of the script (about 15 minutes, guided one step at a time), one analysis, one cleanup cycle and a wrap-up. The cleanup cycle labels, deletes, creates filters and turns on the monthly maintenance in one go, and every deletion goes through a dry run that touches nothing and a summary the owner approves. Starred messages are never deleted, and neither are labeled ones unless the AI says so explicitly for that deletion. New labels get a color.
 
-Security: the script reads, labels, archives and trashes mail and manages filters. It cannot permanently delete mail, and everything it trashes stays recoverable for 30 days. Google's permission screen says the script could also send email: that is how Google describes the only permission that allows trashing, but the code contains no command that sends mail (search `Code.gs` for `.send(` to check: there are no matches). The monthly maintenance report is placed directly in the mailbox, not sent.
+Privacy and security: the script is not an AI but a fixed program anyone can read, and it runs only inside the owner's Google account. It reads, labels, archives and trashes mail and manages filters. It cannot permanently delete mail, connect to the internet or send mail: everything it trashes stays recoverable for 30 days, and `Code.gs` contains no `.send(` and no `UrlFetchApp`. Google's permission screen says the script could also send email: that is how Google describes the only permission that allows trashing. The monthly maintenance report is placed directly in the mailbox, not sent. The AI sees only what the owner pastes (company senders and subjects, never the text of messages; private people are only counted, without addresses), unless the owner connects their Gmail to it.
 
 If the AI also has direct access to the mailbox (for example a Gmail connector), it uses it for checks. This is not required.

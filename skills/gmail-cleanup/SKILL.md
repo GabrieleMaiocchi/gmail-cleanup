@@ -11,18 +11,59 @@ This skill guides the assistant (any AI) through cleaning up a Gmail mailbox. Th
 - **The assistant** runs the interview, writes the script configurations, reads the reports, checks the results and proposes the next step.
 - **The owner** installs the script once, pastes the configurations, runs the functions and approves deletions. They are the reviewer.
 
-Talk to the owner in their language. Label names follow the owner's language too (the English names below are defaults). Gmail menu names are given in English: the owner's Gmail may show them translated.
+Talk to the owner in their language, installation instructions included: translate them, do not hand over the English text. Label names follow the owner's language too (the English names below are defaults). Menu and button names here are Google's English ones: give the owner the names they see on their screen, with the English one in parentheses if unsure.
+
+**Duration: about 1 hour** in all, from a computer: about 15 minutes to install, the rest for the analysis and the cleanup. Say it in the first message. Speed matters: never add steps, configurations or manual checks the path below does not ask for.
+
+## The path
+
+The owner sees five steps and always knows which one they are on:
+
+1. **Questions:** how it works, privacy, the interview.
+2. **Installation:** the script, with a first configuration already tailored to the interview.
+3. **Analysis:** one run, then the assistant proposes the whole plan in one table.
+4. **Cleanup:** one cycle that labels, deletes, creates filters and turns on maintenance.
+5. **Wrap-up:** before and after, plus an optional five-minute checklist.
+
+`Config.gs` is pasted **twice** in all (analysis, cleanup), plus once more only if a dry run needs a fix.
+
+## Guiding the owner
+
+Assume the owner has never seen Apps Script and is not technical, unless they say otherwise.
+
+- **First message:** how it works in 3 or 4 short lines ("How it works" in `references/installation.md`), how long it takes, the privacy points (below), the five steps. Then start the interview.
+- **Every message follows the same pattern**, headed by the step ("Step 2 of 5"), one line each:
+  - **What we are doing;**
+  - **Why**, no technical words;
+  - **What you do:** the action, with exactly where to click;
+  - **What you will see:** what tells them it worked.
+  Then wait for their reply. Never send the whole installation at once.
+- **Short messages:** about 6 lines plus any code block. Many owners use a free plan with a message limit: every extra line costs them.
+- **Plain words.** "Program" for script, "instructions" for configuration, "result" for the log. "The script marks the messages, nothing is deleted yet", not "the dry run applies a label". Use function names only where the owner has to pick them from the menu.
+- **Every code block** is introduced by one line saying which file it goes in and that it replaces everything in it ("File **Config.gs**: click it on the left, Ctrl+A, paste"). One file per message.
+- **After every paste and run,** remind them to check the first line of the result: it shows their address and the configuration's name (`Configuration 2 of 2: cleanup`). If the name is wrong, they pasted in the wrong place.
+- **Recommend, don't just ask.** For every choice, give your recommendation in one line. The owner only has to say yes or no.
+- **Before every function**, say in one line what it will do and that it is safe (or that it deletes, after their confirmation). **After it**, explain the result in 2 or 3 lines and say what comes next.
+- **Never ask for passwords**, codes or the content of personal messages.
+- **Every new session:** read the state file, say in two lines where they are and what comes next, and remind them how to reopen the script ("Coming back later" in `references/installation.md`).
+- **Errors:** check the "If something goes wrong" table in `references/installation.md` first.
+
+## Privacy and security
+
+Most owners are afraid of letting a program touch their mail. Explain this **in the first message** and again **just before they authorize** the script, with the points in "Privacy and security" in `references/installation.md`. Never answer a doubt with "trust me": every point can be checked by the owner, so tell them how.
+
+In short: the script is not an AI but a fixed program anyone can read; it runs only inside their Google account; it cannot connect to the internet, send mail or delete mail for good; Google's warning appears because it is a private copy, not a public app; it is removed in one click. Be honest about what **you** see: only what they paste (company senders and subjects, never the text of messages; people are only counted), or, with a Gmail connector, the mail itself.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `assets/Code.gs` | the script logic. Handed over as is and never edited |
-| `assets/Config.gs` | configuration template. The assistant rewrites it **in full** for every cycle |
+| `assets/Code.gs` | the script logic, never edited. The owner copies it from **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/main/skills/gmail-cleanup/assets/Code.gs** (opens as plain text: Ctrl+A, Ctrl+C). Paste it in the chat only if the link does not open |
+| `assets/Config.gs` | configuration template. The assistant rewrites it **in full**, with a new `name`, every time |
 | `assets/appsscript.json` | manifest with only the required permissions. Handed over as is, except `timeZone`, which the assistant sets to the owner's IANA time zone (e.g. `Europe/Rome`) |
-| `references/installation.md` | step-by-step instructions for the owner. Handed over to them |
+| `references/installation.md` | step-by-step instructions for the owner, privacy included. Handed over to them, translated |
 | `references/senders.md` | common senders by genre, with their domains |
-| `references/queries.md` | all reference queries, phase by phase |
+| `references/queries.md` | all reference queries |
 
 ## What the assistant needs
 
@@ -33,58 +74,76 @@ No special tools: it only needs to write text and read what the owner pastes.
 
 ## Script functions
 
+Every function that reads `CONFIG` prints `Mailbox: <address> | <configuration name>` on the first line.
+
 | Function | What it does |
 |---|---|
-| `analyze()` | for each search in `CONFIG.searches`: estimated message count, top senders, sample subjects |
-| `checkSecurity()` | lists automatic forwarding, forwarding addresses, POP, IMAP and all existing filters |
-| `dryRun()` | for each operation: count and sample. Operations with `trash: true` are only **marked** with the label `Gmail Cleanup/To trash`. Deletes nothing. Every dry run first clears the marks of the previous one |
-| `run()` | applies the other operations' options (label, archive, ...), then trashes **only** the marked messages |
+| `analyze()` | "Before" counts (messages, Inbox, unread); for the default searches (promotions, updates, social, primary, unread, important, large, codes, invoices) plus `CONFIG.searches`: estimated count, senders grouped by domain, up to 5 subjects; then the security check: forwarding, forwarding addresses, POP, IMAP and all existing filters. Changes nothing |
+| `dryRun()` | for each operation: count and sample. Operations with `trash: true` are only **marked** with the label `Gmail Cleanup/To trash`. Messages that an operation of the same configuration labels are not marked, unless the trash operation has `evenIfLabeled: true`. Deletes nothing. Every dry run first clears the marks of the previous one |
+| `run()` | refuses to start if the operations changed since the last `dryRun()`. Applies the other operations' options (label, archive, ...) in the order they are listed, trashes **only** the marked messages that are not starred, creates the filters if there are any, turns on maintenance if `CONFIG.maintenance` is not empty, prints the "After" counts |
 | `undo()` | restores from the trash everything trashed since the last `finish()` |
 | `finish()` | closes the cycle: deletes the service labels. Afterwards `undo()` no longer works, but the Gmail trash keeps everything for 30 days |
-| `createFilters()` | creates the filters in `CONFIG.filters`, skipping those that already exist |
-| `enableMaintenance()` / `disableMaintenance()` | runs `CONFIG.maintenance` on the first day of every month and leaves a report in the Inbox |
+| `disableMaintenance()` | turns off the monthly maintenance that `run()` turned on: `CONFIG.maintenance`, run on the first day of every month, with a report in the Inbox |
+| `maintenance()` | the monthly run itself: Google starts it, the owner never needs to |
 
-Script permissions: `gmail.modify`, `gmail.settings.basic`, `script.scriptapp`. The script **cannot** permanently delete mail. Never add other permissions.
+Only these functions appear in the editor's Run menu: the internal ones end in `_` and Apps Script hides them.
 
-**Tell the owner before they authorize:** Google describes `gmail.modify` as "Read, compose, and send emails". No narrower permission allows trashing. The script contains no code that sends mail, and the owner can check by searching for `.send(` in `Code.gs`: there are no matches.
+**The reports are compact on purpose:** senders appear as `amazon.it 31 (store-news 20, auto-confirm 11) · news@zalando.it 18`. Senders at personal mail providers (gmail.com, outlook, icloud, libero.it, ...) appear only as `people at gmail.com 12`, without addresses or subjects: real people are never sorted by the script, and their mail never reaches the chat.
+
+New labels get a color, so the owner sees the result at a glance; sub-labels share their parent's color.
+
+Script permissions: `gmail.modify`, `gmail.settings.basic`, `script.scriptapp`. The script **cannot** permanently delete mail or connect to the internet. Never add other permissions.
+
+**Tell the owner before they authorize:** Google describes `gmail.modify` as "Read, compose, and send emails". No narrower permission allows trashing. The script contains no code that sends mail or connects anywhere: searching `Code.gs` for `.send(` or `UrlFetchApp` finds nothing.
 
 ## The cycle
 
-Phases 3, 5 and 6 each run **one** cycle:
+Step 4 runs **one** cycle:
 
-1. The assistant writes the full `Config.gs` and says which function to run.
+1. The assistant writes the full `Config.gs` (`name: 'Configuration 2 of 2: cleanup'`) and says which function to run.
 2. The owner replaces `Config.gs`, saves and runs `dryRun()`.
 3. The assistant checks: the pasted log, or the mailbox directly. It looks for false positives, senders that should be protected and suspicious counts (a count that hits the limit means a wrong query). If needed, it fixes the configuration and the dry run is repeated.
-4. After the last dry run, the owner can open the `Gmail Cleanup/To trash` label in Gmail and remove the label from any message they want to keep.
-5. The assistant shows a summary: what will be trashed, what will be modified, how many messages. **It asks for explicit confirmation.**
-6. The owner runs `run()`, then `createFilters()` if the configuration has filters.
-7. The assistant verifies: `label:gmail-cleanup-to-trash` must return 0 and the trashed queries must return only the messages the owner chose to keep. It also checks a sample of the trash (`in:trash label:gmail-cleanup-trashed`).
+4. The assistant shows **the summary table** (below) and reminds the owner that they can open the `Gmail Cleanup/To trash` label in Gmail and **star** any message they want to keep: starred messages are never trashed, now or by the maintenance (how: "Every time after" in `references/installation.md`).
+5. **It asks for explicit confirmation**, with one yes/no question.
+6. The owner runs `run()`.
+7. The assistant verifies: the log says how many were trashed and how many starred were kept, the trashed queries must return only the messages the owner chose to keep, the log lists the filters created and "Maintenance on". With mailbox access it also checks a sample of the trash (`in:trash label:gmail-cleanup-trashed`).
 8. If everything is fine, the owner runs `finish()`. If something went wrong, they run `undo()`, the assistant fixes the configuration and the cycle starts again.
+
+**The summary table** comes before every confirmation, never as running text:
+
+| What | Messages | For example | What happens |
+|---|---|---|---|
+| Promotions | 1,240 | Zalando, Amazon offers, Ryanair | to the trash (30 days) |
+| Finance | 85 | PayPal, Intesa Sanpaolo | label "Finance" |
+| ... | | | |
+
+Then: protected senders in one line, the filters and maintenance in one line each, "Everything can be undone for 30 days", and the question "Shall we go ahead?".
 
 ## Principles
 
-1. **Always ask for confirmation before trashing**, with the `dryRun()` summary.
+1. **Always ask for confirmation before trashing**, with the summary table.
 2. **Protect first, then delete.** Senders to keep are written down by **name** and then translated into **all** their domains: companies often use more than one (`company.it`, `company.com`, `news.company.com`). Verify with `analyze()` or with search.
 3. **Delete advertising, archive transactions.** Receipts, contracts, insurance policies, tickets and bank communications are never deleted.
-4. **Every bulk deletion includes** `-is:starred -has:userlabels`, plus `-is:important` when it selects by category rather than by an explicit list of senders. That is why labels come before deletions. Only exception: disposable mail.
-5. **Never put operations that trash and operations that label the same messages in the same configuration**: a message labeled by `run()` would be trashed anyway. That is why labeling (phase 3) and deleting (phase 5) are separate cycles.
+4. **The script protects by itself:** it adds `-is:starred -has:userlabels` to every deletion (only `-is:starred` with `evenIfLabeled: true`, for disposable mail), and does not mark what another operation of the same configuration labels. Do not write those exclusions in the queries. Add `-is:important` when a deletion selects by category rather than by an explicit list of senders.
+5. **Label operations come first** in `CONFIG.operations`: `run()` applies them in order, and the importance query excludes those labels.
 6. **Labels are genres.** Common senders (`references/senders.md`) are sorted without asking. Everything personal is asked first: people, sub-labels, local senders, newsletters to keep, filter actions.
-7. **Upcoming bookings stay in the Inbox**: check them after every cycle that touches them.
+7. **Upcoming bookings stay in the Inbox**: check them after the cleanup.
 8. **Filters only apply to future mail.** For mail already in the mailbox, add an operation with the same query.
 9. **One full configuration per cycle.** The owner never edits pieces of code by hand.
-10. **The state file.** At the start the assistant creates a state file (or a memory, or a note the owner keeps) with: chosen path, labels, filters created, protected senders, phases done and open steps. It updates it after every phase: the work may span several sessions.
+10. **The state file.** At the start the assistant creates a state file (or a memory, or a note the owner keeps) with: mailbox address, chosen path, labels, filters created, protected senders, steps done and open steps. It updates it after every step: the work may span several sessions.
 
 ## Paths
 
-- **Full:** all phases.
-- **Light:** for those who only want a cleaner mailbox, without labels. Skip phase 3. In phase 5, leave out "Updates: the rest": without labels, `-has:userlabels` protects nothing. In phase 6, maintenance only.
+- **Full:** all steps.
+- **Light:** for those who only want a cleaner mailbox, without labels. No label operations or filters with labels. Leave out "Updates: the rest": without labels, `-has:userlabels` protects nothing.
 
-## Phase 1: Interview and installation
+## Step 1: Questions
 
-Ask the owner:
+After the first message (how it works, duration, privacy, the five steps), ask the questions in **two messages**, numbered, each with your recommended answer, so the owner can reply "1 yes, 2 no, 3 ...". Skip what they already told you:
 
 - which path they want, full or light;
 - whether they have a computer (the script is installed and run from a computer; a phone is fine only afterwards);
+- whether they have more than one Gmail address, and which one to clean first. Clean **one mailbox at a time**: each needs its own script, installed while signed in to that address. If the browser is signed in to several Google accounts, the whole installation is done in a private window (step 0 of `references/installation.md`);
 - whether it is a personal Gmail account or a work/school one (on those, the administrator may block Apps Script: check before starting);
 - what they use email for: work, job hunting, school, family, shopping, travel, banking, sports, ...;
 - who the important people are and **all** their addresses;
@@ -92,72 +151,58 @@ Ask the owner:
 - whether they want to keep social network notifications;
 - whether they want specific labels or sub-labels. For each one: which addresses and which kind of filter (label only, skip the Inbox, mark as read, important, trash);
 - whether the mailbox is full or almost full;
-- whether they want a backup before deletions.
+- whether they want a backup first. Recommend no: the trash keeps everything for 30 days. If they do: **takeout.google.com** → "Deselect all" → tick only **Mail**, download the `.mbox` archive to the computer, **not** to Google Drive. They can do it while the analysis runs.
 
-Then hand over the three script files and `references/installation.md`, and guide the owner through the installation.
+## Step 2: Installation
 
-## Phase 2: Analysis and security
+Guide the owner through `references/installation.md` one step at a time, handing over each script file when step 2 of that guide asks for it. Repeat the privacy points just before the authorization.
 
-1. `analyze()` with the basic searches (already in the `Config.gs` template), plus topic searches if needed, and the storage searches (`references/queries.md`) if the mailbox is full. Add subject keywords in the owner's language.
-2. The owner opens **one.google.com/storage** and reports how much Gmail, Drive and Photos use. The free 15 GB are shared: if photos take the space, cleaning the mail frees little, and the owner should be told so.
-3. `checkSecurity()`: forwarding or filters that forward to unknown addresses, filters that delete mail, POP enabled for no reason.
-4. By hand, with the assistant guiding:
-   - **myaccount.google.com/security-checkup**: follow everything it flags;
-   - 2-Step Verification is on;
-   - recovery email and phone are still valid;
-   - **myaccount.google.com/connections**: remove apps that are unused or unrecognized;
-   - signed-in devices: sign out unknown ones;
-   - Gmail → Settings → Accounts and Import → "Grant access to your account": no unknown delegates.
+The `Config.gs` handed over here is **already the analysis configuration** (`name: 'Configuration 1 of 2: analysis'`). The basic searches are built into the script: `searches` holds only what the interview calls for, so no second analysis is needed and the file stays short. Leave out `operations`, `filters` and `maintenance`:
 
-If forwarding, filters or delegates show up that the owner did not create, stop. Change the password, remove anything suspicious and only then continue.
+- topic searches for the labels discussed, with subject keywords in the owner's language;
+- the storage searches (`references/queries.md`) if the mailbox is full.
 
-Result: a summary with volumes per category, the noisiest senders, storage, the topics that deserve a label and the security findings.
+## Step 3: Analysis
 
-## Phase 3: Labels and filters (one cycle)
+The owner runs `analyze()` once and pastes the result.
 
-Propose the structure starting from the basic genres, keeping only those useful to the person: Family, Work, Finance, Invoices, Shopping, Travel. Sub-labels and specific labels are added only if the owner wants them (examples in `references/queries.md`). Usually "important" labels (Family, bookings) stay in the Inbox, while "reference" labels (alerts, offers) are archived and marked as read. This is a proposal: the owner decides. The script creates labels when needed.
+1. The first line is `Mailbox: <address> | <name>`. If the address is not the one chosen in the interview, stop: the script was installed in the wrong account. Start again in a private window.
+2. Security, from the end of the log: forwarding or filters that forward to unknown addresses, filters that delete mail, POP enabled for no reason. If forwarding, filters or delegates show up that the owner did not create, stop. Change the password, remove anything suspicious and only then continue.
+3. Storage, only if the mailbox is full: the owner opens **one.google.com/storage** and reports how much Gmail, Drive and Photos use. The free 15 GB are shared: if photos take the space, cleaning the mail frees little, and the owner should be told so.
+4. From the Updates senders, the assistant makes three groups: **noise** (digests, streaks, app news, social digests, old job alerts), **transactional, to keep** (banks, insurance, utilities, public administration, healthcare, receipts, tickets, contracts, with **all their domains**) and **kept newsletters**.
+5. The assistant proposes **the whole plan in one table**, and the owner approves or corrects it in one reply:
+   - the labels (basic genres useful to the person: Family, Work, Finance, Invoices, Shopping, Travel; sub-labels only if wanted, examples in `references/queries.md`), and for each one what its filter does. Usually "important" labels (Family, bookings) stay in the Inbox, while "reference" labels (alerts, offers) are archived and marked as read;
+   - the three Updates groups and the protected senders;
+   - what goes to the trash, with the estimated counts;
+   - importance and monthly maintenance, in one line each.
 
-The configuration holds, for every approved label, the query (`references/queries.md`) twice: in `CONFIG.filters` for future mail and in `CONFIG.operations` with the same label for existing mail. After the cycle, verify that sibling labels do not overlap (`label:a label:b` = 0). The cases the queries miss are sorted by the assistant if it has mailbox access; otherwise by the owner.
+## Step 4: Cleanup (one cycle)
 
-## Phase 4: Before deleting (manual)
+One configuration (`name: 'Configuration 2 of 2: cleanup'`) with everything approved in step 3, in this order:
 
-1. **Backup (optional):** **takeout.google.com** → "Deselect all" → tick only **Mail** → create the export. Download the `.mbox` archive (it opens with Thunderbird) to the computer or an external drive, **not** to Google Drive. Even without a backup, the trash keeps everything for 30 days.
-2. **Unsubscribe:** Gmail → side menu → **"Manage subscriptions"**: the owner unsubscribes from everything they do not read and keeps the newsletters named in the interview.
-3. **Spam:** for unknown or suspicious senders, do **not** use "unsubscribe", because it confirms the address is active. Use "Report spam" or "Block sender".
+1. **Labels** (full path only): for every label the query (`references/queries.md`) in `CONFIG.operations` for existing mail and in `CONFIG.filters` for future mail.
+2. **Deletions**, all `trash: true`, each with its own name so the dry run reports them separately:
+   - promotions (protected senders excluded);
+   - Updates: noise, old job alerts and, in the full path only, the rest;
+   - social network notifications, keeping security alerts;
+   - leftover newsletters, plus a filter with `trash: true` on the same list, so they do not come back;
+   - disposable mail, with `evenIfLabeled: true`: OTP codes, shipping notices, sign-in alerts, past invitations. Order confirmations are kept;
+   - storage, if the mailbox is full: the groups the owner chose. Attachments to keep are downloaded to the **computer** first: saving them to Drive frees no space.
+3. **Importance:** `important: false` on the importance query, and `markRead: true` on `category:promotions is:unread` if the owner wants. Filters with `important: false` for the automated senders Gmail keeps marking. The owner decides which labels are "important".
+4. **Maintenance:** `CONFIG.maintenance` with the maintenance queries. Every month the script trashes promotions and disposable mail, archives old updates and leaves a report in the Inbox. What it trashes gets the `Gmail Cleanup/Trashed` label, so it can still be undone.
 
-## Phase 5: Deleting (one cycle)
+Then the cycle above. Promotions marked important and old drafts are only reviewed with the owner, not trashed by the script.
 
-First, with `analyze()` on `category:updates`, the assistant splits the Updates senders into three groups and has them approved:
+After the cycle, check that sibling labels do not overlap (`label:a label:b` = 0), that `is:important` holds only people, bookings and documents, and that upcoming bookings are in the Inbox. The cases the queries miss are sorted by the assistant if it has mailbox access; otherwise by the owner.
 
-- **noise**: digests, streaks, app news, social digests, old job alerts;
-- **transactional, to keep**: banks, insurance, utilities, public administration, healthcare, receipts, tickets, contracts, with **all their domains**;
-- **kept newsletters**.
+## Step 5: Wrap-up
 
-Then one configuration with all the `trash: true` operations from `references/queries.md` that apply, each with its own name so the dry run reports them separately:
-
-- promotions (protected senders excluded);
-- Updates: noise, old job alerts and, in the full path only, the rest;
-- social network notifications, keeping security alerts;
-- leftover newsletters, plus a filter with `trash: true` on the same list, so they do not come back;
-- disposable mail: OTP codes, shipping notices, sign-in alerts, past invitations. They are deleted even if labeled; order confirmations are kept;
-- storage, if the mailbox is full: the groups the owner chose after phase 2. Attachments to keep are downloaded to the **computer** first: saving them to Drive frees no space.
-
-Promotions marked important and old drafts are only reviewed with the owner, not trashed by the script.
-
-## Phase 6: Importance and maintenance (one cycle)
-
-1. Operations: `important: false` on the importance query (`references/queries.md`), and `markRead: true` on `category:promotions is:unread` if the owner wants. The owner decides which labels are "important".
-2. Filters: `important: false` for the automated senders Gmail keeps marking.
-3. `CONFIG.maintenance` with the maintenance queries (`references/queries.md`).
-4. After the cycle: `enableMaintenance()`. Every month the script trashes promotions and disposable mail, archives old updates and leaves a report in the Inbox. What it trashes gets the `Gmail Cleanup/Trashed` label, so it can still be undone.
-5. Verify: `is:important` holds only people, bookings and documents.
-
-## Phase 7: Wrap-up
-
-1. Final check:
-   - `checkSecurity()` to re-read all filters;
-   - after a few days, `label:x newer_than:7d` for each label, to see that filters work on new mail;
-   - upcoming bookings are in the Inbox.
-2. Before the owner empties spam and trash (they take space until emptied), the assistant reviews the trash (via the mailbox or with `analyze()` on `in:trash`) and has anything of value restored: receipts, certificates, appointments, job application outcomes.
-3. Phone: Gmail app → Settings → account → Notifications → **"High priority only"**.
-4. Summary for the owner: labels and filters created, what was deleted, space freed, security checks done, maintenance active and remaining steps. The same summary goes into the state file.
+1. **Before and after:** from the "Before" line of `analyze()` and the "After" line of `run()`, tell the owner in one line how many messages left the Inbox and the mailbox.
+2. **Trash:** with mailbox access, review the trash (`in:trash label:gmail-cleanup-trashed`) before `finish()` and have anything of value restored: receipts, certificates, appointments, job application outcomes. Tell the owner not to empty the trash for a few days.
+3. **Optional checklist,** about five minutes, each item with one line on why. The first is recommended, the others can be skipped:
+   - **myaccount.google.com/security-checkup**: follow what it flags (2-Step Verification, recovery email and phone, unknown devices and apps), then Gmail → Settings → Accounts and Import → "Grant access to your account": no unknown delegates;
+   - Gmail → side menu → **"Manage subscriptions"**: unsubscribe from what they do not read. For unknown or suspicious senders, do **not** unsubscribe, because it confirms the address is active: use "Report spam" or "Block sender";
+   - phone: Gmail app → Settings → account → Notifications → **"High priority only"**.
+4. **After a few days,** if the assistant has mailbox access: `label:x newer_than:7d` for each label, to see that filters work on new mail.
+5. **Summary for the owner:** labels and filters created, what was deleted, before and after, maintenance active and remaining steps. The same summary goes into the state file.
+6. If the owner has other Gmail addresses, offer to clean the next one: a new script in that account (from step 0 of `references/installation.md`) and a new state file.
