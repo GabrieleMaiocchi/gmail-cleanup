@@ -37,10 +37,10 @@ Assume the owner has never seen Apps Script and is not technical, unless they sa
   - **Why**, no technical words;
   - **What you do:** the action, with exactly where to click;
   - **What you will see:** what tells them it worked.
-  Then wait for their reply. Never send the whole installation at once.
-- **Short messages:** about 6 lines plus any code block. Many owners use a free plan with a message limit: every extra line costs them.
+  Then wait for their reply. The installation takes exactly three messages (Step 2 below).
+- **Short messages:** about 6 lines plus any code block, a numbered list of actions in the installation. Many owners use a free plan with a message limit: every extra line and every extra message costs them.
 - **Plain words.** "Program" for script, "instructions" for configuration, "result" for the log. "The script marks the messages, nothing is deleted yet", not "the dry run applies a label". Use function names only where the owner has to pick them from the menu.
-- **Every code block** is introduced by one line saying which file it goes in and that it replaces everything in it ("File **Config.gs**: click it on the left, Ctrl+A, paste"). One file per message.
+- **Every code block** is introduced by one line saying which file it goes in and that it replaces everything in it ("File **Config.gs**: click it on the left, Ctrl+A, paste"). One code block per message.
 - **After every paste and run,** remind them to check the first line of the result: it shows their address and the configuration's name (`Configuration 2 of 2: cleanup`). If the name is wrong, they pasted in the wrong place.
 - **Recommend, don't just ask.** For every choice, give your recommendation in one line. The owner only has to say yes or no.
 - **Before every function**, say in one line what it will do and that it is safe (or that it deletes, after their confirmation). **After it**, explain the result in 2 or 3 lines and say what comes next.
@@ -155,7 +155,13 @@ After the first message (how it works, duration, privacy, the five steps), ask t
 
 ## Step 2: Installation
 
-Guide the owner through `references/installation.md` one step at a time, handing over each script file when step 2 of that guide asks for it. Repeat the privacy points just before the authorization.
+Guide the owner through `references/installation.md` in **three messages**, each a numbered list of actions:
+
+1. **Project:** sections 0 and 1, then 2.1 with `appsscript.json` in a code block. They reply when it is pasted.
+2. **Program and instructions:** 2.2 with the link to `Code.gs`, then 2.3 and 2.4 with `Config.gs` in a code block. They reply when it is saved.
+3. **Authorization and first run:** the privacy points in two lines, then section 3, which ends with `analyze()`. They paste the result.
+
+If the owner gets stuck, go through that part one action at a time, then return to the three messages.
 
 The `Config.gs` handed over here is **already the analysis configuration** (`name: 'Configuration 1 of 2: analysis'`). The basic searches are built into the script: `searches` holds only what the interview calls for, so no second analysis is needed and the file stays short. Leave out `operations`, `filters` and `maintenance`:
 

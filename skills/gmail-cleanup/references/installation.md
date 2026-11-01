@@ -3,7 +3,7 @@
 ## How it works
 
 - A small program (the "script") does the cleanup inside your Gmail. You install it once, from a computer.
-- The assistant tells you what to do, one step at a time. You copy, paste and click: no programming needed.
+- The assistant tells you what to do, a few actions at a time. You copy, paste and click: no programming needed.
 - Before deleting anything, the script only **marks** the messages and shows you a list. Nothing is deleted until you say yes.
 - Whatever is deleted stays in the Gmail trash for 30 days: it can always be recovered.
 - It takes **about 1 hour** in all, in five steps: questions, installation (about 15 minutes), analysis, cleanup, wrap-up.

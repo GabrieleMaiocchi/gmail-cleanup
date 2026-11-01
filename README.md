@@ -11,7 +11,7 @@ Developers and AI tool users: go to [Install as a skill](#install-as-a-skill).
 **You need:** a computer (not a phone), your Gmail account and about 1 hour.
 
 1. **Download the instructions.** Click [gmail-cleanup-all-in-one.md](https://github.com/GabrieleMaiocchi/gmail-cleanup/releases/latest/download/gmail-cleanup-all-in-one.md). The file goes to your Downloads folder. You don't need to open it.
-2. **Open an AI chat** in your browser: [Gemini](https://gemini.google.com) (it works with your Google account) or [ChatGPT](https://chatgpt.com). The free version is enough.
+2. **Open an AI chat** in your browser: [ChatGPT](https://chatgpt.com), [Gemini](https://gemini.google.com) (it works with your Google account) or [Claude](https://claude.ai). The free version is enough. ChatGPT and Claude may ask you to create a free account.
 3. **Attach the file.** In the box where you write, click **+** or the paperclip, then choose the file from your Downloads folder.
 4. **Write this message and send it:** `Follow these instructions to clean up my Gmail`
 5. **Do what the chat tells you, one step at a time.** It asks a few questions about your mail, then tells you exactly what to click and what to copy and paste.
@@ -34,7 +34,7 @@ Developers and AI tool users: go to [Install as a skill](#install-as-a-skill).
 
 ### If something goes wrong
 
-- **The chat refuses the file:** try the other chat.
+- **The chat refuses the file:** try another chat.
 - **The chat says you reached a message limit:** free chats allow a limited number of messages. Wait a few hours and continue in the same chat. Nothing is lost: the program stays installed in your account.
 - **You see an error or don't know what to do:** copy the message into the chat, or send a screenshot.
 - **Work or school Gmail:** your administrator may block the program. In that case it cannot be used.
@@ -44,7 +44,7 @@ Developers and AI tool users: go to [Install as a skill](#install-as-a-skill).
 
 The work is done by a Google Apps Script that runs in the owner's own account: the AI writes the configurations and checks the results, the owner approves.
 
-Ask the AI to clean up your Gmail. It takes about 1 hour, from a computer, in five steps: a few questions, the installation of the script (about 15 minutes, guided one step at a time), one analysis, one cleanup cycle and a wrap-up. The cleanup cycle labels, deletes, creates filters and turns on the monthly maintenance in one go, and every deletion goes through a dry run that touches nothing and a summary the owner approves. Starred messages are never deleted, and neither are labeled ones unless the AI says so explicitly for that deletion. New labels get a color.
+Ask the AI to clean up your Gmail. It takes about 1 hour, from a computer, in five steps: a few questions, the installation of the script (about 15 minutes, guided in three messages), one analysis, one cleanup cycle and a wrap-up. The cleanup cycle labels, deletes, creates filters and turns on the monthly maintenance in one go, and every deletion goes through a dry run that touches nothing and a summary the owner approves. Starred messages are never deleted, and neither are labeled ones unless the AI says so explicitly for that deletion. New labels get a color.
 
 Privacy and security: the script is not an AI but a fixed program anyone can read, and it runs only inside the owner's Google account. It reads, labels, archives and trashes mail and manages filters. It cannot permanently delete mail, connect to the internet or send mail: everything it trashes stays recoverable for 30 days, and `Code.gs` contains no `.send(` and no `UrlFetchApp`. Google's permission screen says the script could also send email: that is how Google describes the only permission that allows trashing. The monthly maintenance report is placed directly in the mailbox, not sent. The AI sees only what the owner pastes (company senders and subjects, never the text of messages; private people are only counted, without addresses), unless the owner connects their Gmail to it.
 
