@@ -1,5 +1,5 @@
 # On every push and pull request: run the tests and check that the build works.
-# Run by hand (Actions → Test and release → Run workflow): also create the release with the built files.
+# Run by hand (Actions → Test and release → Run workflow): also create the next release with the built files.
 # When a release is published from the Releases page: also attach the built files to it.
 name: Test and release
 
@@ -8,14 +8,16 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      version:
-        description: "Version to release, e.g. v1.0.2 (must match .claude-plugin/plugin.json)"
-        required: true
+      bump:
+        description: "Which part of the last release's number goes up (v1.2.3): patch = fixes (v1.2.4), minor = new features (v1.3.0), major = big changes (v2.0.0)"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
   release:
     types: [published]
 
 permissions:
-  contents: write # needed to create the release and upload files to it
+  contents: write # needed to commit the version, create the release and upload files to it
 
 jobs:
   build:
@@ -25,15 +27,30 @@ jobs:
       - run: node test/code.test.js
       - run: bash build.sh
       - if: github.event_name == 'workflow_dispatch'
-        # The version goes through env, never straight into the script, so the input cannot inject commands.
-        # A release created with github.token does not start this workflow again, so files are attached here.
+        # Takes the last release's number, raises it, writes it into plugin.json (so plugin users get the update),
+        # commits that if it changed, then creates the release with the built files attached.
+        # A release or push made with github.token does not start this workflow again, so files are attached here.
         run: |
-          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like v1.0.2, got '$VERSION'"; exit 1; }
-          PLUGIN="v$(node -p 'require("./.claude-plugin/plugin.json").version')"
-          [[ "$VERSION" == "$PLUGIN" ]] || { echo "::error::plugin.json says $PLUGIN: update it to ${VERSION#v} first, so plugin users get the update"; exit 1; }
-          gh release create "$VERSION" dist/* --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+          [[ "$GITHUB_REF_NAME" == main ]] || { echo "::error::Releases are made from main only"; exit 1; }
+          LAST=$(gh release list --limit 1 --exclude-drafts --exclude-pre-releases --json tagName -q '.[0].tagName')
+          IFS=. read -r MAJOR MINOR PATCH <<< "${LAST:-v0.0.0}"; MAJOR=${MAJOR#v}
+          case "$BUMP" in
+            major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+            minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+            *) PATCH=$((PATCH + 1)) ;;
+          esac
+          NEW="$MAJOR.$MINOR.$PATCH"
+          echo "Last release: ${LAST:-none}. New release: v$NEW"
+          sed -i -E "s/(\"version\": \")[^\"]+/\1$NEW/" .claude-plugin/plugin.json
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qam "Set the version to $NEW"
+            git push origin HEAD:main
+          fi
+          gh release create "v$NEW" dist/* --target "$(git rev-parse HEAD)" --title "v$NEW" --generate-notes
         env:
-          VERSION: ${{ inputs.version }}
+          BUMP: ${{ inputs.bump }}
           GH_TOKEN: ${{ github.token }}
       - if: github.event_name == 'release'
         # --clobber replaces files with the same name, so a release can be rebuilt
