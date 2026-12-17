@@ -39,6 +39,8 @@ Everything you have to copy (links, names, files) the assistant gives you in a b
 
 Three files, one at a time. The assistant gives you two of them in the chat: copy each one with the copy button of its box. The program itself you copy from its public page.
 
+The new project already has a file called **Code.gs**. Its name follows the language of your Google account (Italian: **Codice.gs**): wherever these steps say Code.gs, click that file.
+
 1. On the left, click **appsscript.json**. Click in the code, press **Ctrl+A** (Mac: Cmd+A), then **Ctrl+V** to paste.
 2. Open the program's page in a new tab: **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/main/skills/gmail-cleanup/assets/Code.gs**. It is plain text: press **Ctrl+A**, then **Ctrl+C**. Back in the script, click **Code.gs**, click in the code, **Ctrl+A**, **Ctrl+V**.
 3. Click **+** next to "Files" → **Script**, type **Config**, press Enter. Press Ctrl+A in the new file and paste.
@@ -46,19 +48,20 @@ Three files, one at a time. The assistant gives you two of them in the chat: cop
 
 ## 3. Authorize
 
-1. At the top, in the menu next to **Debug**, choose **analyze**. Click **Run**.
-2. Click **Review permissions** and choose your address.
-3. "Google hasn't verified this app" appears: it is normal, the script is yours. Click **Advanced** → **Go to Gmail Cleanup (unsafe)**.
-4. Tick all the boxes (or **Select all**) and click **Allow**.
-5. Wait for "Execution completed" in the log at the bottom.
-6. The first line says **Mailbox:**, an address and the name of the configuration. If the address is not the right one, stop and tell the assistant.
+1. On the left, click **Code.gs**: the menu at the top only lists the functions of the file that is open.
+2. At the top, in the menu next to **Debug**, choose **analyze**. Click **Run**.
+3. The window "Authorization required" appears. Click **Review permissions** and choose your address.
+4. The page "Google hasn't verified this app" appears: it is normal, the script is yours (the developer it names is your own address). Click **Go to Gmail Cleanup (unsafe)**. If you do not see that link, click **Advanced** first.
+5. Tick all the boxes (or **Select all**) and click **Allow**. You are back in the script and it starts by itself.
+6. Wait for "Execution completed" in the log at the bottom.
+7. The first line says **Mailbox:**, an address and the name of the configuration. If the address is not the right one, stop and tell the assistant.
 
 About the permissions: Google says the script could "send emails". That is just how Google names the permission needed to trash mail: no narrower one exists. The script never sends anything (see "Privacy and security", point 3).
 
 ## 4. Every time after
 
 - **New configuration:** it always goes in **Config.gs**, never in Code.gs. Click **Config.gs** on the left, Ctrl+A, paste, Ctrl+S.
-- **Run a function:** choose it in the top menu, click **Run**, wait for "Execution completed". The first line of the result shows the name of the configuration: it must be the one the assistant gave you.
+- **Run a function:** click **Code.gs** on the left, choose the function in the top menu, click **Run**, wait for "Execution completed". The first line of the result shows the name of the configuration: it must be the one the assistant gave you.
 - **Send the result to the assistant:** click in the log at the bottom, Ctrl+A, Ctrl+C, paste in the chat. (If Ctrl+A selects the whole page, select the log with the mouse.)
 - **Save a message from deletion:** **star** it (the ☆ next to the message). Starred messages are never deleted, not even by the monthly maintenance. To see what is about to be deleted: in Gmail, left menu (under **More**) → **Gmail Cleanup** → **To trash**.
 
@@ -77,6 +80,7 @@ Copy the message you see into the chat (or send a screenshot). The most common:
 | "Sorry, unable to open the file at this time" | Several accounts signed in: use a private window (step 0). |
 | "Gmail is not defined" | Paste `appsscript.json` again and save. |
 | "SyntaxError" | A file was pasted only in part: paste it again and save. |
+| "Cannot read properties of null" | Code.gs is an older copy: copy it again from its link (step 2.2), paste it into Code.gs and save. |
 | "Identifier 'CONFIG' has already been declared" | The configuration was pasted into Code.gs: paste Code.gs again, then the configuration into Config.gs. |
 | The first line shows another configuration's name | The new configuration was not saved: paste it again into Config.gs and press Ctrl+S. |
 | "Script function not found" | Save (Ctrl+S) and choose the function again. |

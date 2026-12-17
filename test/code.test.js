@@ -111,6 +111,12 @@ assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 2500, 'analyze changes 
 assert(report.includes('=== category:promotions') && report.includes('=== paypal'), 'default searches plus the extra ones');
 assert.strictEqual(report.split('=== category:social').length, 2, 'a repeated search runs once');
 assert(report.includes('people at gmail.com 3') && !report.includes('mum@') && !report.includes('Private'), 'people only counted');
+// With no forwarding addresses or no filters, the real API may answer null instead of an empty list.
+const settings = Gmail.Users.Settings, realFilters = settings.Filters.list, realForwarding = settings.ForwardingAddresses.list;
+settings.Filters.list = () => null; settings.ForwardingAddresses.list = () => null;
+out = []; analyze();
+assert(out.join('\n').includes('no filters'), 'analyze survives empty answers');
+settings.Filters.list = realFilters; settings.ForwardingAddresses.list = realForwarding;
 
 // One cycle: what gets a label in the same configuration is not trashed, and run() also
 // creates the filters and turns maintenance on.

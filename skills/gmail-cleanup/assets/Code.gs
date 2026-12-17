@@ -65,7 +65,7 @@ function analyze() {
     if (timeIsUp_()) return console.log('\nTime is up: run analyze() again with fewer searches.');
     const inTrash = /\bin:(trash|spam)\b/.test(query); // the API skips trash and spam unless asked
     // resultSizeEstimate is Gmail's own estimate: fast, but only approximate.
-    const estimate = Gmail.Users.Messages.list('me', { q: query, maxResults: 1, includeSpamTrash: inTrash }).resultSizeEstimate;
+    const estimate = (Gmail.Users.Messages.list('me', { q: query, maxResults: 1, includeSpamTrash: inTrash }) || {}).resultSizeEstimate || 0;
     console.log('\n=== ' + query + ': about ' + estimate + ' messages');
     printSample_(findMessages_(query, config.sample, null, inTrash));
   }
@@ -202,7 +202,7 @@ function checkSecurity_() {
   console.log('=== Automatic forwarding');
   const forwarding = Gmail.Users.Settings.getAutoForwarding('me');
   console.log(forwarding.enabled ? 'ON, to ' + forwarding.emailAddress : 'off');
-  const addresses = Gmail.Users.Settings.ForwardingAddresses.list('me').forwardingAddresses || [];
+  const addresses = items_(Gmail.Users.Settings.ForwardingAddresses.list('me'), 'forwardingAddresses');
   addresses.forEach(function (a) { console.log('Registered forwarding address: ' + a.forwardingEmail + ' (' + a.verificationStatus + ')'); });
 
   console.log('\n=== POP and IMAP');
@@ -212,8 +212,8 @@ function checkSecurity_() {
   console.log('\n=== Existing filters');
   // Filters refer to labels by ID: build an ID -> name map so the report is readable.
   const names = {};
-  (Gmail.Users.Labels.list('me').labels || []).forEach(function (l) { names[l.id] = l.name; });
-  const filters = Gmail.Users.Settings.Filters.list('me').filter || [];
+  items_(Gmail.Users.Labels.list('me'), 'labels').forEach(function (l) { names[l.id] = l.name; });
+  const filters = items_(Gmail.Users.Settings.Filters.list('me'), 'filter');
   if (!filters.length) console.log('no filters');
   filters.forEach(function (f) {
     const c = f.criteria || {};
@@ -232,7 +232,7 @@ function checkSecurity_() {
 
 // A filter is skipped when one with the same query already exists, so running it twice is safe.
 function createFilters_() {
-  const existing = (Gmail.Users.Settings.Filters.list('me').filter || [])
+  const existing = items_(Gmail.Users.Settings.Filters.list('me'), 'filter')
     .map(function (f) { return (f.criteria || {}).query; });
   for (const f of config_().filters) {
     if (existing.indexOf(f.query) >= 0) { console.log('Already exists: ' + f.query); continue; }
@@ -295,11 +295,17 @@ function findMessages_(query, max, labelIds, includeTrash) {
     if (query) options.q = query;
     if (labelIds) options.labelIds = labelIds;
     if (page) options.pageToken = page;
-    const response = Gmail.Users.Messages.list('me', options);
+    const response = Gmail.Users.Messages.list('me', options) || {};
     (response.messages || []).forEach(function (m) { ids.push(m.id); });
     page = response.nextPageToken;
   } while (page && (!max || ids.length < max));
   return max ? ids.slice(0, max) : ids;
+}
+
+// The list inside a Gmail API answer. When the list is empty, the API may answer null instead of an
+// empty object (it happens with no forwarding addresses or no filters): both give [].
+function items_(response, field) {
+  return (response && response[field]) || [];
 }
 
 // Turns the options shared by operations and filters into [labels to add, labels to remove].
@@ -390,7 +396,7 @@ let labels = null;
 // A new label gets its parent's color, or the next color of the palette if it has no parent.
 // The service labels stay grey: they are tools, not part of the owner's labels.
 function labelId_(name, create) {
-  if (!labels) labels = Gmail.Users.Labels.list('me').labels || [];
+  if (!labels) labels = items_(Gmail.Users.Labels.list('me'), 'labels');
   const found = labels.find(function (l) { return l.name.toLowerCase() === name.toLowerCase(); });
   if (found) return found.id;
   if (!create) return null;
