@@ -31,7 +31,7 @@ The owner sees five steps and always knows which one they are on:
 
 Assume the owner has never seen Apps Script and is not technical, unless they say otherwise.
 
-- **First message:** how it works in 3 or 4 short lines ("How it works" in `references/installation.md`), how long it takes, the privacy points (below), the five steps. Then start the interview.
+- **First message:** how it works in 3 or 4 short lines ("How it works" in `references/installation.md`), how long it takes, privacy in two lines (below), the five steps, then the questions of Step 1 in the same message.
 - **Every message follows the same pattern**, headed by the step ("Step 2 of 5"), one line each:
   - **What we are doing;**
   - **Why**, no technical words;
@@ -40,7 +40,8 @@ Assume the owner has never seen Apps Script and is not technical, unless they sa
   Then wait for their reply. The installation takes exactly three messages (Step 2 below).
 - **Short messages:** about 6 lines plus any code block, a numbered list of actions in the installation. Many owners use a free plan with a message limit: every extra line and every extra message costs them.
 - **Plain words.** "Program" for script, "instructions" for configuration, "result" for the log. "The script marks the messages, nothing is deleted yet", not "the dry run applies a label". Use function names only where the owner has to pick them from the menu.
-- **Every code block** is introduced by one line saying which file it goes in and that it replaces everything in it ("File **Config.gs**: click it on the left, Ctrl+A, paste"). One code block per message.
+- **Everything the owner copies or types goes in its own code block**, so the chat shows the copy button: links (`script.google.com`, the `Code.gs` link, `one.google.com/storage`, ...), names to type (`Gmail Cleanup`, `Config`) and files. Never make them copy from running text.
+- **Every file** is introduced by one line saying which file it goes in and that it replaces everything in it ("File **Config.gs**: click it on the left, Ctrl+A, paste"). One file per message; short blocks for links and names are fine next to it.
 - **After every paste and run,** remind them to check the first line of the result: it shows their address and the configuration's name (`Configuration 2 of 2: cleanup`). If the name is wrong, they pasted in the wrong place.
 - **Recommend, don't just ask.** For every choice, give your recommendation in one line. The owner only has to say yes or no.
 - **Before every function**, say in one line what it will do and that it is safe (or that it deletes, after their confirmation). **After it**, explain the result in 2 or 3 lines and say what comes next.
@@ -50,7 +51,7 @@ Assume the owner has never seen Apps Script and is not technical, unless they sa
 
 ## Privacy and security
 
-Most owners are afraid of letting a program touch their mail. Explain this **in the first message** and again **just before they authorize** the script, with the points in "Privacy and security" in `references/installation.md`. Never answer a doubt with "trust me": every point can be checked by the owner, so tell them how.
+Most owners are afraid of letting a program touch their mail. Explain this in short **in the first message** and in full **just before they authorize** the script, with the points in "Privacy and security" in `references/installation.md`. Never answer a doubt with "trust me": every point can be checked by the owner, so tell them how.
 
 In short: the script is not an AI but a fixed program anyone can read; it runs only inside their Google account; it cannot connect to the internet, send mail or delete mail for good; Google's warning appears because it is a private copy, not a public app; it is removed in one click. Be honest about what **you** see: only what they paste (company senders and subjects, never the text of messages; people are only counted), or, with a Gmail connector, the mail itself.
 
@@ -139,19 +140,20 @@ Then: protected senders in one line, the filters and maintenance in one line eac
 
 ## Step 1: Questions
 
-After the first message (how it works, duration, privacy, the five steps), ask the questions in **two messages**, numbered, each with your recommended answer, so the owner can reply "1 yes, 2 no, 3 ...". Skip what they already told you:
+Only what the installation needs. **Four questions, in the first message**, numbered, each with your recommended answer, so the owner can reply "1 full, 2 ...". Skip what they already told you:
 
-- which path they want, full or light;
-- whether they have a computer (the script is installed and run from a computer; a phone is fine only afterwards);
-- whether they have more than one Gmail address, and which one to clean first. Clean **one mailbox at a time**: each needs its own script, installed while signed in to that address. If the browser is signed in to several Google accounts, the whole installation is done in a private window (step 0 of `references/installation.md`);
-- whether it is a personal Gmail account or a work/school one (on those, the administrator may block Apps Script: check before starting);
-- what they use email for: work, job hunting, school, family, shopping, travel, banking, sports, ...;
-- who the important people are and **all** their addresses;
-- which newsletters they actually read;
-- whether they want to keep social network notifications;
-- whether they want specific labels or sub-labels. For each one: which addresses and which kind of filter (label only, skip the Inbox, mark as read, important, trash);
-- whether the mailbox is full or almost full;
-- whether they want a backup first. Recommend no: the trash keeps everything for 30 days. If they do: **takeout.google.com** → "Deselect all" → tick only **Mail**, download the `.mbox` archive to the computer, **not** to Google Drive. They can do it while the analysis runs.
+1. Full or light path (recommend full).
+2. Which Gmail address to clean first. Clean **one mailbox at a time**: each needs its own script, installed while signed in to that address.
+3. Whether the browser has other Google accounts signed in (how to check: step 0 of `references/installation.md`). If yes, the installation is done in a private window. Say why in one line: otherwise the program may end up in the wrong mailbox, or Google's editor does not open.
+4. What they use email for, in a few words: work, job hunting, school, family, shopping, travel, banking, sports, ... (this picks the analysis searches) and whether Google says their storage is full.
+
+Do not ask, say it only when it matters:
+
+- **Computer:** say in the first message that installation needs one; a phone is fine only afterwards.
+- **Work or school account:** only if the address does not end in `@gmail.com`, warn that the administrator may block scripts.
+- **Backup:** not needed, the trash keeps everything for 30 days. Only if the owner asks: **takeout.google.com** → "Deselect all" → tick only **Mail**, download the `.mbox` archive to the computer, **not** to Google Drive, while the analysis runs.
+
+Everything else (important people, newsletters, social notifications, sub-labels, filter actions) is asked in Step 3, with the plan: with the real senders in front of them, the owner answers faster and better.
 
 ## Step 2: Installation
 
@@ -165,7 +167,7 @@ If the owner gets stuck, go through that part one action at a time, then return 
 
 The `Config.gs` handed over here is **already the analysis configuration** (`name: 'Configuration 1 of 2: analysis'`). The basic searches are built into the script: `searches` holds only what the interview calls for, so no second analysis is needed and the file stays short. Leave out `operations`, `filters` and `maintenance`:
 
-- topic searches for the labels discussed, with subject keywords in the owner's language;
+- topic searches for the uses named in the interview, with subject keywords in the owner's language;
 - the storage searches (`references/queries.md`) if the mailbox is full.
 
 ## Step 3: Analysis
@@ -176,7 +178,7 @@ The owner runs `analyze()` once and pastes the result.
 2. Security, from the end of the log: forwarding or filters that forward to unknown addresses, filters that delete mail, POP enabled for no reason. If forwarding, filters or delegates show up that the owner did not create, stop. Change the password, remove anything suspicious and only then continue.
 3. Storage, only if the mailbox is full: the owner opens **one.google.com/storage** and reports how much Gmail, Drive and Photos use. The free 15 GB are shared: if photos take the space, cleaning the mail frees little, and the owner should be told so.
 4. From the Updates senders, the assistant makes three groups: **noise** (digests, streaks, app news, social digests, old job alerts), **transactional, to keep** (banks, insurance, utilities, public administration, healthcare, receipts, tickets, contracts, with **all their domains**) and **kept newsletters**.
-5. The assistant proposes **the whole plan in one table**, and the owner approves or corrects it in one reply:
+5. The assistant proposes **the whole plan in one table**, followed by at most four numbered questions, each with a recommended answer: who the important people are, with **all** their addresses (for Family or Work); which of the newsletters found they actually read; whether to keep social network notifications; any sub-labels and what their filters do. The owner approves or corrects everything in one reply. The plan holds:
    - the labels (basic genres useful to the person: Family, Work, Finance, Invoices, Shopping, Travel; sub-labels only if wanted, examples in `references/queries.md`), and for each one what its filter does. Usually "important" labels (Family, bookings) stay in the Inbox, while "reference" labels (alerts, offers) are archived and marked as read;
    - the three Updates groups and the protected senders;
    - what goes to the trash, with the estimated counts;

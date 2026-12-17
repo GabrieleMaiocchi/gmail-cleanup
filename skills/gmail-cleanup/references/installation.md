@@ -21,12 +21,14 @@
 
 1. Use a **computer**, not a phone.
 2. **Several Gmail addresses?** Clean one at a time. Tell the assistant which one you start with.
-3. **Signed in to several Google accounts in the same browser?** Open a private window (Chrome and Edge: Ctrl+Shift+N; Firefox: Ctrl+Shift+P; Safari: Cmd+Shift+N). In it, sign in to **gmail.com** with **only** the address to clean, and do everything in that window.
+3. **More than one Google account in this browser?** (To check: in Gmail, click your picture at the top right. If other accounts are listed, the answer is yes.) The program is created in the account the browser uses first, which may not be the one to clean, and with several accounts Google's editor often does not open. So open a **private window** (Chrome and Edge: Ctrl+Shift+N, Mac: Cmd+Shift+N; Firefox: Ctrl+Shift+P; Safari: Cmd+Shift+N): it starts with no account signed in. Do all the next steps in that window.
 4. Never write passwords or codes in the chat: the assistant never needs them.
+
+Everything you have to copy (links, names, files) the assistant gives you in a box with a copy button.
 
 ## 1. Create the project
 
-1. Open **script.google.com** (if a welcome page appears, click **Start Scripting**).
+1. Open **script.google.com** (in the private window, if you use one). If it asks you to sign in, use **only** the address to clean. If a welcome page appears, click **Start Scripting**.
 2. Click the round picture at the top right: it must show the right address.
 3. Click **New project**.
 4. Click **Untitled project** at the top left, type **Gmail Cleanup**, click **Rename**.
@@ -62,8 +64,8 @@ About the permissions: Google says the script could "send emails". That is just 
 
 ## Coming back later
 
-1. Open the same kind of window as before (private window if you used one) and sign in.
-2. Open **script.google.com** → **Gmail Cleanup**.
+1. If you used a private window, open a new one.
+2. Open **script.google.com** (sign in with the cleaned address if asked) → **Gmail Cleanup**.
 3. In the chat, say you are back: the assistant reminds you where you stopped.
 
 ## If something goes wrong
