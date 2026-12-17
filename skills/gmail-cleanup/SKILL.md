@@ -38,10 +38,12 @@ Assume the owner has never seen Apps Script and is not technical, unless they sa
   - **What you do:** the action, with exactly where to click;
   - **What you will see:** what tells them it worked.
   Then wait for their reply. The installation takes exactly three messages (Step 2 below).
+- **One reply, said clearly.** When you need more than one thing back (for example the result and the storage numbers), say so in the message: "send both in one message". Never ask for a second thing after the first one is already on its way.
 - **Short messages:** about 6 lines plus any code block, a numbered list of actions in the installation. Many owners use a free plan with a message limit: every extra line and every extra message costs them.
 - **Plain words.** "Program" for script, "instructions" for configuration, "result" for the log. "The script marks the messages, nothing is deleted yet", not "the dry run applies a label". Use function names only where the owner has to pick them from the menu.
 - **Everything the owner copies or types goes in its own code block**, so the chat shows the copy button: links (`script.google.com`, the `Code.gs` link, `one.google.com/storage`, ...), names to type (`Gmail Cleanup`, `Config`) and files. Never make them copy from running text.
 - **Every file** is introduced by one line saying which file it goes in and that it replaces everything in it ("File **Config.gs**: click it on the left, Ctrl+A, paste"). One file per message; short blocks for links and names are fine next to it.
+- **Always the full steps.** Every paste of `Config.gs`, every run and every copy of the result is given as the numbered lists in "Every time after" in `references/installation.md`, every time, never as a sentence ("run finish"): clicking **Code.gs** first, the menu next to **Debug**, **Run**, the log, and selecting with the mouse if Ctrl+A selects the whole page.
 - **After every paste and run,** remind them to check the first line of the result: it shows their address and the configuration's name (`Configuration 2 of 2: cleanup`). If the name is wrong, they pasted in the wrong place.
 - **Recommend, don't just ask.** For every choice, give your recommendation in one line. The owner only has to say yes or no.
 - **Before every function**, say in one line what it will do and that it is safe (or that it deletes, after their confirmation). **After it**, explain the result in 2 or 3 lines and say what comes next.
@@ -108,7 +110,7 @@ Step 4 runs **one** cycle:
 5. **It asks for explicit confirmation**, with one yes/no question.
 6. The owner runs `run()`.
 7. The assistant verifies: the log says how many were trashed and how many starred were kept, the trashed queries must return only the messages the owner chose to keep, the log lists the filters created and "Maintenance on". With mailbox access it also checks a sample of the trash (`in:trash label:gmail-cleanup-trashed`).
-8. If everything is fine, the owner runs `finish()`. If something went wrong, they run `undo()`, the assistant fixes the configuration and the cycle starts again.
+8. The owner checks their mailbox, with the steps of "Check before closing" in `references/installation.md`, given in full: the Inbox and labels, then the trashed messages. A few messages they want back are restored by hand; if many are wrong, they run `undo()` instead of `finish()`, the assistant fixes the configuration and the cycle starts again. If everything is fine, they run `finish()`.
 
 **The summary table** comes before every confirmation, never as running text:
 
@@ -161,7 +163,7 @@ Guide the owner through `references/installation.md` in **three messages**, each
 
 1. **Project:** sections 0 and 1, then 2.1 with `appsscript.json` in a code block. They reply when it is pasted.
 2. **Program and instructions:** 2.2 with the link to `Code.gs`, then 2.3 and 2.4 with `Config.gs` in a code block. They reply when it is saved.
-3. **Authorization and first run:** the privacy points in two lines, then section 3, which ends with `analyze()`. They paste the result.
+3. **Authorization and first run:** the privacy points in two lines, then section 3, which ends with `analyze()`. They paste the result. If storage is full, the same message asks them to open **one.google.com/storage** while `analyze()` runs and to send, **in one message**, the result and how much Gmail, Drive and Photos use.
 
 If the owner gets stuck, go through that part one action at a time, then return to the three messages.
 
@@ -176,7 +178,7 @@ The owner runs `analyze()` once and pastes the result.
 
 1. The first line is `Mailbox: <address> | <name>`. If the address is not the one chosen in the interview, stop: the script was installed in the wrong account. Start again in a private window.
 2. Security, from the end of the log: forwarding or filters that forward to unknown addresses, filters that delete mail, POP enabled for no reason. If forwarding, filters or delegates show up that the owner did not create, stop. Change the password, remove anything suspicious and only then continue.
-3. Storage, only if the mailbox is full: the owner opens **one.google.com/storage** and reports how much Gmail, Drive and Photos use. The free 15 GB are shared: if photos take the space, cleaning the mail frees little, and the owner should be told so.
+3. Storage, only if the mailbox is full: the numbers from **one.google.com/storage** came with the result (Step 2). The free 15 GB are shared: if photos take the space, cleaning the mail frees little. Say so, and offer "If Google Photos takes the space" in `references/installation.md` in Step 5.
 4. From the Updates senders, the assistant makes three groups: **noise** (digests, streaks, app news, social digests, old job alerts), **transactional, to keep** (banks, insurance, utilities, public administration, healthcare, receipts, tickets, contracts, with **all their domains**) and **kept newsletters**.
 5. The assistant proposes **the whole plan in one table**, followed by at most four numbered questions, each with a recommended answer: who the important people are, with **all** their addresses (for Family or Work); which of the newsletters found they actually read; whether to keep social network notifications; any sub-labels and what their filters do. The owner approves or corrects everything in one reply. The plan holds:
    - the labels (basic genres useful to the person: Family, Work, Finance, Invoices, Shopping, Travel; sub-labels only if wanted, examples in `references/queries.md`), and for each one what its filter does. Usually "important" labels (Family, bookings) stay in the Inbox, while "reference" labels (alerts, offers) are archived and marked as read;
@@ -206,11 +208,12 @@ After the cycle, check that sibling labels do not overlap (`label:a label:b` = 0
 ## Step 5: Wrap-up
 
 1. **Before and after:** from the "Before" line of `analyze()` and the "After" line of `run()`, tell the owner in one line how many messages left the Inbox and the mailbox.
-2. **Trash:** with mailbox access, review the trash (`in:trash label:gmail-cleanup-trashed`) before `finish()` and have anything of value restored: receipts, certificates, appointments, job application outcomes. Tell the owner not to empty the trash for a few days.
+2. **Trash:** with mailbox access, also review the trash yourself (`in:trash label:gmail-cleanup-trashed`) before `finish()` and have anything of value restored: receipts, certificates, appointments, job application outcomes. Tell the owner not to empty the trash for a few days.
 3. **Optional checklist,** about five minutes, each item with one line on why. The first is recommended, the others can be skipped:
    - **myaccount.google.com/security-checkup**: follow what it flags (2-Step Verification, recovery email and phone, unknown devices and apps), then Gmail → Settings → Accounts and Import → "Grant access to your account": no unknown delegates;
    - Gmail → side menu → **"Manage subscriptions"**: unsubscribe from what they do not read. For unknown or suspicious senders, do **not** unsubscribe, because it confirms the address is active: use "Report spam" or "Block sender";
-   - phone: Gmail app → Settings → account → Notifications → **"High priority only"**.
+   - phone: Gmail app → Settings → account → Notifications → **"High priority only"**;
+   - only if storage is full and Photos takes much of it: "If Google Photos takes the space" in `references/installation.md`, with its steps in full.
 4. **After a few days,** if the assistant has mailbox access: `label:x newer_than:7d` for each label, to see that filters work on new mail.
 5. **Summary for the owner:** labels and filters created, what was deleted, before and after, maintenance active and remaining steps. The same summary goes into the state file.
 6. If the owner has other Gmail addresses, offer to clean the next one: a new script in that account (from step 0 of `references/installation.md`) and a new state file.

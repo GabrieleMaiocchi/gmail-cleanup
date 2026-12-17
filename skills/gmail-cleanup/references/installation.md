@@ -55,21 +55,56 @@ The new project already has a file called **Code.gs**. Its name follows the lang
 5. Tick all the boxes (or **Select all**) and click **Allow**. You are back in the script and it starts by itself.
 6. Wait for "Execution completed" in the log at the bottom.
 7. The first line says **Mailbox:**, an address and the name of the configuration. If the address is not the right one, stop and tell the assistant.
+8. Send the result to the assistant: click inside the log, **Ctrl+A**, **Ctrl+C**, then **Ctrl+V** in the chat. If Ctrl+A selects the whole page, select the log with the mouse ("Send the result to the assistant", section 4).
 
 About the permissions: Google says the script could "send emails". That is just how Google names the permission needed to trash mail: no narrower one exists. The script never sends anything (see "Privacy and security", point 3).
 
 ## 4. Every time after
 
-- **New configuration:** it always goes in **Config.gs**, never in Code.gs. Click **Config.gs** on the left, Ctrl+A, paste, Ctrl+S.
-- **Run a function:** click **Code.gs** on the left, choose the function in the top menu, click **Run**, wait for "Execution completed". The first line of the result shows the name of the configuration: it must be the one the assistant gave you.
-- **Send the result to the assistant:** click in the log at the bottom, Ctrl+A, Ctrl+C, paste in the chat. (If Ctrl+A selects the whole page, select the log with the mouse.)
-- **Save a message from deletion:** **star** it (the ☆ next to the message). Starred messages are never deleted, not even by the monthly maintenance. To see what is about to be deleted: in Gmail, left menu (under **More**) → **Gmail Cleanup** → **To trash**.
+The assistant gives these steps in full each time, as a numbered list.
+
+**Paste new instructions** (always into Config.gs, never into Code.gs):
+1. On the left, click **Config.gs**.
+2. Click in the code, press **Ctrl+A**, then **Ctrl+V** (Mac: Cmd+A, Cmd+V).
+3. Press **Ctrl+S** to save.
+
+**Run a function:**
+1. On the left, click **Code.gs**: the menu at the top only lists the functions of the file that is open.
+2. In the menu next to **Debug**, choose the function the assistant names.
+3. Click **Run**.
+4. Wait for "Execution completed" in the log at the bottom. Its first line shows the name of the instructions: it must be the one the assistant gave you.
+
+**Send the result to the assistant:**
+1. Click inside the log at the bottom.
+2. Press **Ctrl+A**, then **Ctrl+C**. If Ctrl+A selects the whole page instead of the log, select it with the mouse: click just before the first word of the log, scroll to the end, hold **Shift** and click after the last word. Then Ctrl+C.
+3. Paste it in the chat with **Ctrl+V** and send.
+
+**Save a message from deletion:** **star** it (the ☆ next to the message). Starred messages are never deleted, not even by the monthly maintenance. To see what is about to be deleted: in Gmail, left menu (under **More**) → **Gmail Cleanup** → **To trash**.
+
+## 5. Check before closing
+
+After **run**, before **finish**:
+
+1. Open Gmail. Look at the Inbox and at the new labels on the left: is it what you expected?
+2. Paste this in Gmail's search box and press Enter: `in:trash label:gmail-cleanup-trashed`. These are the messages just moved to the trash. Scroll through them.
+3. Something you want back?
+   - **A few messages:** open each one and click **Move to Inbox**.
+   - **Many, or a whole group:** do not run finish. Run **undo** (see "Run a function") and tell the assistant what was wrong: it puts back everything trashed in this cycle, and the assistant fixes the instructions.
+4. Everything is fine: run **finish** (see "Run a function"). It deletes the temporary labels. After finish, undo no longer works, but the Gmail trash keeps everything for 30 days: do not empty it for a few days.
 
 ## Coming back later
 
 1. If you used a private window, open a new one.
 2. Open **script.google.com** (sign in with the cleaned address if asked) → **Gmail Cleanup**.
 3. In the chat, say you are back: the assistant reminds you where you stopped.
+
+## If Google Photos takes the space
+
+The free 15 GB are shared by Gmail, Drive and Photos. If photos take most of it, cleaning the mail frees little. On a computer, at **photos.google.com**:
+
+1. **Delete the big ones:** open `photos.google.com/quotamanagement` (Manage storage). It lists large photos and videos, screenshots and blurry photos. Deleted items go to the Photos trash: the space comes back when the trash is emptied. If the phone syncs with Google Photos, they disappear from the phone too.
+2. **Compress what is already saved:** Settings (gear) → **Manage storage** → **Recover storage**. It turns the photos and videos saved in "Original quality" into "Storage saver": photos above 16 MP become 16 MP, videos above 1080p become 1080p. It applies to everything, cannot be undone and cannot pick single items: first download to the computer the originals you care about. It can be done once a day and takes a few hours. Some accounts do not have it.
+3. **Future photos:** Settings → **Backup quality** → **Storage saver**.
 
 ## If something goes wrong
 
