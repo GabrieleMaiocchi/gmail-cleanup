@@ -13,7 +13,8 @@
 // Functions to run from the editor (names ending in "_" are internal: Apps Script hides them from the menu):
 //   analyze()             volumes, top senders and the security check
 //   dryRun()              counts and shows a sample; marks messages to trash, deletes nothing
-//   run()                 applies the changes, trashes the marked messages, creates filters and maintenance
+//   run()                 applies the changes, trashes the marked messages, creates filters and maintenance,
+//                         then lists the senders left in the Inbox without a label
 //   undo()                restores from the trash everything that was trashed
 //   finish()              closes the cycle: removes the service labels
 //   disableMaintenance()  turns off the monthly cleanup
@@ -26,12 +27,19 @@ const TRASHED = ROOT + '/Trashed';   // in search: label:gmail-cleanup-trashed
 const START = Date.now();
 const MAX_TIME = 4.5 * 60 * 1000; // Apps Script stops scripts after 6 minutes
 
+// The most common personal mail providers, as a search. Used to find companies that write to
+// Primary: their mail is never touched by the category deletions, so it must be seen in the analysis.
+const PERSONAL_QUERY = '-from:(gmail.com OR googlemail.com OR outlook.com OR outlook.it OR hotmail.com OR hotmail.it OR ' +
+  'live.com OR live.it OR icloud.com OR me.com OR yahoo.com OR yahoo.it OR libero.it OR alice.it OR tim.it OR ' +
+  'virgilio.it OR tiscali.it OR proton.me OR protonmail.com OR gmx.com OR aol.com)';
+
 // Searches analyze() always runs. CONFIG.searches only adds to them.
 const DEFAULT_SEARCHES = [
   'category:promotions',
   'category:updates',
   'category:social',
   'category:primary',
+  'category:primary -in:sent ' + PERSONAL_QUERY, // companies in Primary: Google, Spotify, utilities, ...
   'is:unread',
   'is:important',
   'larger:10M',
@@ -63,11 +71,7 @@ function analyze() {
   const config = config_();
   for (const query of config.searches) {
     if (timeIsUp_()) return console.log('\nTime is up: run analyze() again with fewer searches.');
-    const inTrash = /\bin:(trash|spam)\b/.test(query); // the API skips trash and spam unless asked
-    // resultSizeEstimate is Gmail's own estimate: fast, but only approximate.
-    const estimate = (Gmail.Users.Messages.list('me', { q: query, maxResults: 1, includeSpamTrash: inTrash }) || {}).resultSizeEstimate || 0;
-    console.log('\n=== ' + query + ': about ' + estimate + ' messages');
-    printSample_(findMessages_(query, config.sample, null, inTrash));
+    printSearch_(query, query, config.sample);
   }
   console.log('\n');
   checkSecurity_();
@@ -147,6 +151,8 @@ function run() {
   if (config.filters.length) createFilters_();
   if (config.maintenance.length) enableMaintenance_();
   printCounts_('After');
+  // What no operation took care of: the assistant may propose a short extra round for it.
+  printSearch_('Left in the Inbox without a label', 'in:inbox -has:userlabels', config.sample);
 }
 
 function undo() {
@@ -196,6 +202,15 @@ function maintenance() {
 }
 
 // ---------- Called by the functions above ----------
+
+// Prints a search's estimated count and a sample of its senders, under the given title.
+function printSearch_(title, query, sample) {
+  const inTrash = /\bin:(trash|spam)\b/.test(query); // the API skips trash and spam unless asked
+  // resultSizeEstimate is Gmail's own estimate: fast, but only approximate.
+  const estimate = (Gmail.Users.Messages.list('me', { q: query, maxResults: 1, includeSpamTrash: inTrash }) || {}).resultSizeEstimate || 0;
+  console.log('\n=== ' + title + ': about ' + estimate + ' messages');
+  printSample_(findMessages_(query, sample, null, inTrash));
+}
 
 // Changes nothing: it reads the settings someone could use to copy or hide the owner's mail.
 function checkSecurity_() {
