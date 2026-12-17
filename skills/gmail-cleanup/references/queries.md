@@ -18,8 +18,11 @@ These are templates: fill the `<...>` placeholders with the person's senders (se
 | Invoices | `subject:(invoice OR receipt OR "credit note") -subject:(baggage) -from:(<business.amazon.* domains>)` |
 | Shopping | `from:(<amazon.* and ebay.* domains> OR <other online shops>) -from:(<business.amazon.* domains>)` |
 | Travel | `from:(<transport companies, accommodation and rentals used by the person>)` |
+| Accounts and services | `from:(accounts.google.com OR <online accounts, subscriptions, phone, internet and energy providers the person uses, with all their domains>) -category:promotions` |
 
 The Invoices exclusions remove the most frequent false positives: baggage notices are not payment receipts, and Amazon Business sends advertising that talks about invoices.
+
+Accounts and services excludes `category:promotions`: otherwise the label would save those companies' advertising from deletion. It is a reference label: its filter archives, but keeps security alerts in the Inbox by adding the sign-in alert subjects (Disposable mail, below, in the owner's language too) as `-subject:(...)` to the filter's query.
 
 ## Sub-labels (only if the owner wants them)
 
