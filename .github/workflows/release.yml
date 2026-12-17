@@ -1,15 +1,21 @@
 # On every push and pull request: run the tests and check that the build works.
-# When a release is published on GitHub: also attach the built files (zip and single file) to it.
+# Run by hand (Actions → Test and release → Run workflow): also create the release with the built files.
+# When a release is published from the Releases page: also attach the built files to it.
 name: Test and release
 
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. v1.0.2 (must match .claude-plugin/plugin.json)"
+        required: true
   release:
     types: [published]
 
 permissions:
-  contents: write # needed to upload files to the release
+  contents: write # needed to create the release and upload files to it
 
 jobs:
   build:
@@ -18,6 +24,17 @@ jobs:
       - uses: actions/checkout@v4
       - run: node test/code.test.js
       - run: bash build.sh
+      - if: github.event_name == 'workflow_dispatch'
+        # The version goes through env, never straight into the script, so the input cannot inject commands.
+        # A release created with github.token does not start this workflow again, so files are attached here.
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like v1.0.2, got '$VERSION'"; exit 1; }
+          PLUGIN="v$(node -p 'require("./.claude-plugin/plugin.json").version')"
+          [[ "$VERSION" == "$PLUGIN" ]] || { echo "::error::plugin.json says $PLUGIN: update it to ${VERSION#v} first, so plugin users get the update"; exit 1; }
+          gh release create "$VERSION" dist/* --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
       - if: github.event_name == 'release'
         # --clobber replaces files with the same name, so a release can be rebuilt
         run: gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber

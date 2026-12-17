@@ -1,6 +1,6 @@
 {
   "name": "gmail-cleanup",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Clean up and reorganize a Gmail mailbox with a Google Apps Script the owner installs once.",
   "author": { "name": "Gabriele Maiocchi", "url": "https://github.com/GabrieleMaiocchi" },
   "license": "MIT",
