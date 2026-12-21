@@ -11,7 +11,8 @@
 //   and no permission for it in appsscript.json.
 //
 // Functions to run from the editor (names ending in "_" are internal: Apps Script hides them from the menu):
-//   analyze()             volumes, top senders and the security check
+//   analyze()             volumes, top senders, the security check and the census of company senders
+//   senders()             only the census of company senders, with all the time for it
 //   dryRun()              counts and shows a sample; marks messages to trash, deletes nothing
 //   run()                 applies the changes, trashes the marked messages, creates filters and maintenance,
 //                         then lists the senders left in the Inbox without a label
@@ -27,8 +28,8 @@ const TRASHED = ROOT + '/Trashed';   // in search: label:gmail-cleanup-trashed
 const START = Date.now();
 const MAX_TIME = 4.5 * 60 * 1000; // Apps Script stops scripts after 6 minutes
 
-// The most common personal mail providers, as a search. Used to find companies that write to
-// Primary: their mail is never touched by the category deletions, so it must be seen in the analysis.
+// The most common personal mail providers, as a search: the sender census skips them, so it only
+// finds companies.
 const PERSONAL_QUERY = '-from:(gmail.com OR googlemail.com OR outlook.com OR outlook.it OR hotmail.com OR hotmail.it OR ' +
   'live.com OR live.it OR icloud.com OR me.com OR yahoo.com OR yahoo.it OR libero.it OR alice.it OR tim.it OR ' +
   'virgilio.it OR tiscali.it OR proton.me OR protonmail.com OR gmx.com OR aol.com)';
@@ -39,7 +40,6 @@ const DEFAULT_SEARCHES = [
   'category:updates',
   'category:social',
   'category:primary',
-  'category:primary -in:sent ' + PERSONAL_QUERY, // companies in Primary: Google, Spotify, utilities, ...
   'is:unread',
   'is:important',
   'larger:10M',
@@ -75,6 +75,13 @@ function analyze() {
   }
   console.log('\n');
   checkSecurity_();
+  printSenders_();
+}
+
+// Changes nothing: the census alone, for when analyze() ran out of time before finishing it.
+function senders() {
+  printHeader_();
+  printSenders_();
 }
 
 // Starts from scratch every time: the marks of a previous dry run are cleared first.
@@ -202,6 +209,73 @@ function maintenance() {
 }
 
 // ---------- Called by the functions above ----------
+
+// The census of company senders: every domain that writes to the mailbox, outside promotions,
+// social networks and people, so the assistant can put each one in a genre. Instead of reading
+// every message, it asks for messages from domains it has not seen yet, by excluding the ones it
+// already found: each round finds new senders, and an empty answer means none is left.
+// Senders are grouped by main domain (email.spotify.com -> spotify.com).
+const CENSUS_QUERY = '-in:sent -in:chats -in:drafts -category:promotions -category:social ' + PERSONAL_QUERY;
+const MAX_QUERY = 6000; // characters; past it, the census stops and says so
+
+function printSenders_() {
+  const found = {}; // main domain -> { users: { 'noreply@email': 3 }, subject, domains: { 'email.spotify.com': true } }
+  // Every full domain seen, people's included: all of them are excluded from the next search, or
+  // they would come back every round. Full domains, because from:<domain> surely matches them.
+  const seen = {};
+  let end = 'Time is up: run senders() to see the senders not reached yet.';
+  while (!timeIsUp_()) {
+    const excluded = Object.keys(seen);
+    const query = CENSUS_QUERY + (excluded.length ? ' -from:(' + excluded.join(' OR ') + ')' : '');
+    if (query.length > MAX_QUERY) { end = 'Too many senders for one search: the list stops here.'; break; }
+    let ids;
+    try { ids = findMessages_(query, 100); } catch (e) { end = 'Gmail refused a longer search: the list stops here.'; break; }
+    if (!ids.length) { end = ''; break; }
+    let fresh = 0;
+    for (const id of ids) {
+      if (timeIsUp_()) break;
+      const headers = headers_(id);
+      const address = (/<([^>]+)>/.exec(headers.from || '') || [null, headers.from || ''])[1].trim().toLowerCase();
+      const at = address.lastIndexOf('@');
+      if (at < 0) continue;
+      const domain = address.slice(at + 1);
+      if (!seen[domain]) { seen[domain] = true; fresh++; }
+      const main = mainDomain_(domain);
+      if (PERSONAL.test(main)) continue; // people are never listed
+      const entry = found[main] = found[main] || { users: {}, subject: headers.subject || '', domains: {} };
+      entry.domains[domain] = true;
+      const user = address.slice(0, at) + (domain === main ? '' : '@' + domain.slice(0, -main.length - 1));
+      entry.users[user] = (entry.users[user] || 0) + 1;
+    }
+    if (!fresh) { end = 'Some senders could not be excluded from the search: the list stops here.'; break; }
+  }
+  // Gmail's estimate for each domain, so the list is in order of size.
+  const counts = {};
+  Object.keys(found).forEach(function (main) {
+    counts[main] = 0;
+    Object.keys(found[main].domains).forEach(function (domain) {
+      if (timeIsUp_()) return;
+      counts[main] += (Gmail.Users.Messages.list('me', { q: CENSUS_QUERY + ' from:' + domain, maxResults: 1 }) || {}).resultSizeEstimate || 0;
+    });
+  });
+  const mains = Object.keys(found).sort(function (a, b) { return counts[b] - counts[a]; });
+  console.log('\n=== Company senders: ' + mains.length + ' found (promotions, social networks and people left out)');
+  mains.forEach(function (main) {
+    const users = found[main].users;
+    const names = Object.keys(users).sort(function (a, b) { return users[b] - users[a]; }).slice(0, 3);
+    const subject = found[main].subject.length > 40 ? found[main].subject.slice(0, 39) + '…' : found[main].subject;
+    console.log(main + ' ' + (counts[main] || '?') + ' (' + names.join(', ') + ')' + (subject ? ' "' + subject + '"' : ''));
+  });
+  if (end) console.log(end);
+}
+
+// The domain a company registered: the last two parts (spotify.com), or three when the second to last
+// is a generic one under a country code (agenziaentrate.gov.it, amazon.co.uk).
+function mainDomain_(domain) {
+  const parts = domain.split('.');
+  const generic = parts.length > 2 && /^(co|com|gov|org|net|ac|edu)$/.test(parts[parts.length - 2]) && parts[parts.length - 1].length === 2;
+  return parts.slice(generic ? -3 : -2).join('.');
+}
 
 // Prints a search's estimated count and a sample of its senders, under the given title.
 function printSearch_(title, query, sample) {
