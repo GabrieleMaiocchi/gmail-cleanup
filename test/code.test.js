@@ -108,6 +108,14 @@ assert.strictEqual(n(m => m.labelIds.includes('TRASH') && m.labelIds.includes(la
 assert.strictEqual(inserted.length, 1, 'maintenance report inserted');
 assert.deepStrictEqual(inserted[0].labelIds, ['INBOX', 'UNREAD']);
 assert(Buffer.from(inserted[0].raw, 'base64url').toString().includes('Promos: 2500 messages trashed'), 'report lists counts');
+// The PayPal messages carry the Finance label: maintenance skips them unless evenIfLabeled, as for "label:offers older_than:30d".
+CONFIG.maintenance = [{ name: 'Old', query: 'paypal', trash: true }];
+maintenance();
+assert.strictEqual(n(m => m.kind === 'paypal' && m.labelIds.includes('TRASH')), 0, 'maintenance skips labeled messages');
+CONFIG.maintenance = [{ name: 'Old', query: 'paypal', trash: true, evenIfLabeled: true }];
+maintenance();
+assert.strictEqual(n(m => m.kind === 'paypal' && m.labelIds.includes('TRASH')), 3, 'evenIfLabeled lets maintenance trash a label');
+Object.values(msgs).filter(m => m.kind === 'paypal').forEach(m => { m.labelIds = m.labelIds.filter(l => l !== 'TRASH'); }); // back as before
 disableMaintenance(); assert.strictEqual(triggers.length, 0);
 CONFIG.searches = ['paypal', 'category:social'];
 out = []; analyze(); const report = out.join('\n');

@@ -115,11 +115,13 @@ Step 4 runs **one** cycle:
 
 **The summary table** comes before every confirmation, never as running text:
 
-| What | Messages | For example | What happens |
-|---|---|---|---|
-| Promotions | 1,240 | Zalando, Amazon offers, Ryanair | to the trash (30 days) |
-| Finance | 85 | PayPal, Intesa Sanpaolo | label "Finance" |
-| ... | | | |
+| What | Messages | For example | What happens | Arrives in |
+|---|---|---|---|---|
+| Family | 310 | 4 people | label "Family" | Inbox |
+| Finance | 85 | PayPal, Intesa Sanpaolo | label "Finance", read | label only |
+| Offers | 140 | Zalando, Amazon offers, Ryanair | label "Offers", read, trashed after 30 days | label only |
+| Old promotions | 1,240 | the same, older than 30 days | to the trash (30 days) | |
+| ... | | | | |
 
 Then: protected senders in one line, the filters and maintenance in one line each, "Everything can be undone for 30 days", and the question "Shall we go ahead?".
 
@@ -131,7 +133,7 @@ Then: protected senders in one line, the filters and maintenance in one line eac
 4. **The script protects by itself:** it adds `-is:starred -has:userlabels` to every deletion (only `-is:starred` with `evenIfLabeled: true`, for disposable mail), and does not mark what another operation of the same configuration labels. Do not write those exclusions in the queries. Add `-is:important` when a deletion selects by category rather than by an explicit list of senders.
 5. **Label operations come first** in `CONFIG.operations`: `run()` applies them in order, and the importance query excludes those labels.
 6. **Labels are genres.** Common senders (`references/senders.md`) are sorted without asking. Everything personal is asked first: people, sub-labels, local senders, newsletters to keep, filter actions.
-7. **Upcoming bookings stay in the Inbox**: check them after the cleanup.
+7. **The Inbox holds only what matters.** In the full path every label is "label only" by default: its operation and its filter have `archive: true, markRead: true`, so the mail goes straight into the label, already read, as into a folder. Only the labels the owner calls important stay in the Inbox: usually Family, people from Work, Work/Interviews and Travel/Bookings, plus security alerts. Upcoming bookings stay in the Inbox: check them after the cleanup.
 8. **Filters only apply to future mail.** For mail already in the mailbox, add an operation with the same query.
 9. **One full configuration per cycle.** The owner never edits pieces of code by hand.
 10. **The state file.** At the start the assistant creates a state file (or a memory, or a note the owner keeps) with: mailbox address, chosen path, labels, filters created, protected senders, steps done and open steps. It updates it after every step: the work may span several sessions.
@@ -182,7 +184,8 @@ The owner runs `analyze()` once and pastes the result.
 3. Storage, only if the mailbox is full: the numbers from **one.google.com/storage** came with the result (Step 2). The free 15 GB are shared: if photos take the space, cleaning the mail frees little. Say so, and offer "If Google Photos takes the space" in `references/installation.md` in Step 5.
 4. From the Updates senders, the assistant makes three groups: **noise** (digests, streaks, app news, social digests, old job alerts), **transactional, to keep** (banks, insurance, utilities, public administration, healthcare, receipts, tickets, contracts, with **all their domains**) and **kept newsletters**.
 5. The assistant proposes **the whole plan in one table**, followed by at most four numbered questions, each with a recommended answer: who the important people are, with **all** their addresses (for Family or Work); which of the newsletters found they actually read; whether to keep social network notifications; any sub-labels and what their filters do. The owner approves or corrects everything in one reply. The plan holds:
-   - the labels (basic genres useful to the person: Family, Work, Finance, Invoices, Shopping, Travel, Accounts and services; sub-labels only if wanted, examples in `references/queries.md`), and for each one what its filter does. Usually "important" labels (Family, bookings) stay in the Inbox, while "reference" labels (alerts, offers) are archived and marked as read;
+   - the labels (basic genres useful to the person: Family, Work, Finance, Invoices, Shopping, Travel, Accounts and services; sub-labels only if wanted, examples in `references/queries.md`), each with where it **arrives**: "Inbox" or "label only" (archived and read, principle 7), with your recommendation in the table's last column. The owner confirms or changes it;
+   - **Offers** (full path), for advertising: promotions from the last 30 days get the label, archived and read; older ones go to the trash, and the maintenance trashes Offers after 30 days. If the owner prefers, promotions go straight to the trash instead, as in the light path;
    - the three Updates groups and the protected senders;
    - the companies writing to Primary (the "companies in primary" search): category deletions never touch Primary, so each one goes into a label, into an explicit deletion, or stays;
    - what goes to the trash, with the estimated counts;
@@ -192,17 +195,17 @@ The owner runs `analyze()` once and pastes the result.
 
 One configuration (`name: 'Configuration 2 of 2: cleanup'`) with everything approved in step 3, in this order:
 
-1. **Labels** (full path only): for every label the query (`references/queries.md`) in `CONFIG.operations` for existing mail and in `CONFIG.filters` for future mail.
+1. **Labels** (full path only): for every label the query (`references/queries.md`) in `CONFIG.operations` for existing mail and in `CONFIG.filters` for future mail, both with `archive: true, markRead: true` when the label is "label only". Offers included (queries in `references/queries.md`, Cleanup).
 2. **Deletions**, all `trash: true`, each with its own name so the dry run reports them separately:
-   - promotions (protected senders excluded);
-   - Updates: noise, old job alerts and, in the full path only, the rest;
+   - promotions (protected senders excluded): with Offers, only those older than 30 days;
+   - Updates: noise, old job alerts (with `evenIfLabeled: true`, since they may already have their label) and, in the full path only, the rest;
    - social network notifications, keeping security alerts;
    - leftover newsletters, plus a filter with `trash: true` on the same list, so they do not come back;
    - companies in Primary the owner does not need, by explicit `from:` list;
    - disposable mail, with `evenIfLabeled: true`: OTP codes, shipping notices, sign-in alerts, past invitations. Order confirmations are kept;
    - storage, if the mailbox is full: the groups the owner chose. Attachments to keep are downloaded to the **computer** first: saving them to Drive frees no space.
 3. **Importance:** `important: false` on the importance query, and `markRead: true` on `category:promotions is:unread` if the owner wants. Filters with `important: false` for the automated senders Gmail keeps marking. The owner decides which labels are "important".
-4. **Maintenance:** `CONFIG.maintenance` with the maintenance queries. Every month the script trashes promotions and disposable mail, archives old updates and leaves a report in the Inbox. What it trashes gets the `Gmail Cleanup/Trashed` label, so it can still be undone.
+4. **Maintenance:** `CONFIG.maintenance` with the maintenance queries. Every month the script trashes Offers older than 30 days (or promotions, in the light path) and disposable mail, archives old updates and leaves a report in the Inbox. What it trashes gets the `Gmail Cleanup/Trashed` label, so it can still be undone.
 
 Then the cycle above. Promotions marked important and old drafts are only reviewed with the owner, not trashed by the script.
 
