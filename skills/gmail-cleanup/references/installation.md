@@ -51,7 +51,7 @@ The new project already has a file called **Code.gs**. Its name follows the lang
 1. On the left, click **Code.gs**: the menu at the top only lists the functions of the file that is open.
 2. At the top, in the menu next to **Debug**, choose **analyze**. Click **Run**.
 3. The window "Authorization required" appears. Click **Review permissions** and choose your address.
-4. The page "Google hasn't verified this app" appears: it is normal, the script is yours (the developer it names is your own address). Click **Go to Gmail Cleanup (unsafe)**. If you do not see that link, click **Advanced** first.
+4. The page "Google hasn't verified this app" appears: it is normal, the script is yours. In the notice at the bottom, click the link **Go to Gmail Cleanup (unsafe)**: it leads straight to the permissions. Do not click the email address in the notice: it is your own, and clicking it only opens a new email. (Only if the link is not there, click **Advanced** to show it.)
 5. Tick all the boxes (or **Select all**) and click **Allow**. You are back in the script and it starts by itself.
 6. Wait for "Execution completed" in the log at the bottom.
 7. The first line says **Mailbox:**, an address and the name of the configuration. If the address is not the right one, stop and tell the assistant.
