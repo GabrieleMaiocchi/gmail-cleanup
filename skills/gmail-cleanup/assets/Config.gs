@@ -32,7 +32,8 @@ const CONFIG = {
   // operation has evenIfLabeled: true (disposable mail: codes, shipping notices, ...).
   operations: [
     // { name: 'Finance', query: 'from:(paypal.com)', label: 'Finance' },
-    // { name: 'Promotions', query: 'category:promotions -is:important', trash: true },
+    // { name: 'Offers', query: 'category:promotions newer_than:30d -is:important', label: 'Offers', archive: true, markRead: true },
+    // { name: 'Promotions', query: 'category:promotions older_than:30d -is:important', trash: true },
     // { name: 'Codes', query: 'subject:("verification code") older_than:7d', trash: true, evenIfLabeled: true },
   ],
 
@@ -49,6 +50,6 @@ const CONFIG = {
   // when this list is not empty. Same format as operations, but here trash: true trashes
   // right away, with no dry run.
   maintenance: [
-    // { name: 'Promotions', query: 'category:promotions older_than:7d -is:important -from:(...)', trash: true },
+    // { name: 'Old offers', query: 'label:offers older_than:30d', trash: true, evenIfLabeled: true },
   ],
 };

@@ -5,6 +5,7 @@ These are templates: fill the `<...>` placeholders with the person's senders (se
 ## Writing rules
 
 - **Positive sender lists** (`from:(a.com OR b.com OR news@c.com)`) instead of long `-subject:(a OR b OR ...)` exclusions: filters often ignore long exclusions, even when search honors them.
+- **Genre labels exclude advertising:** add `-category:promotions` to every label that selects by sender (Finance, Shopping, Travel, Accounts and services, ...). Otherwise a shop's advertising gets the shop's label, which also saves it from deletion: advertising goes to Offers or to the trash.
 - Group subjects with parentheses: `subject:(invoice OR receipt)`. Watch out for ending up with `subject:(subject:(...`.
 - Deletions (`trash: true`) get `-is:starred -has:userlabels` from the script itself (only `-is:starred` with `evenIfLabeled`): do not write them. Add `-is:important` when a deletion selects by category rather than by an explicit list of senders (exception: disposable mail). Operations that only modify keep their own exclusions.
 - In search, sub-labels are written with a hyphen: `Work/Job alerts` → `label:work-job-alerts`. Excluding the parent label does not exclude its children: list them one by one.
@@ -14,15 +15,15 @@ These are templates: fill the `<...>` placeholders with the person's senders (se
 | Label | Query |
 |---|---|
 | Family | `from:(<all the addresses given by the owner>)` |
-| Finance | `from:(paypal.com OR <the person's banks, payment apps and insurers, with all their domains>) -from:(<newsletter addresses of those same senders>)` |
+| Finance | `from:(paypal.com OR <the person's banks, payment apps and insurers, with all their domains>) -from:(<newsletter addresses of those same senders>) -category:promotions` |
 | Invoices | `subject:(invoice OR receipt OR "credit note") -subject:(baggage) -from:(<business.amazon.* domains>)` |
-| Shopping | `from:(<amazon.* and ebay.* domains> OR <other online shops>) -from:(<business.amazon.* domains>)` |
-| Travel | `from:(<transport companies, accommodation and rentals used by the person>)` |
+| Shopping | `from:(<amazon.* and ebay.* domains> OR <other online shops>) -from:(<business.amazon.* domains>) -category:promotions` |
+| Travel | `from:(<transport companies, accommodation and rentals used by the person>) -category:promotions` |
 | Accounts and services | `from:(accounts.google.com OR <online accounts, subscriptions, phone, internet and energy providers the person uses, with all their domains>) -category:promotions` |
 
 The Invoices exclusions remove the most frequent false positives: baggage notices are not payment receipts, and Amazon Business sends advertising that talks about invoices.
 
-Accounts and services excludes `category:promotions`: otherwise the label would save those companies' advertising from deletion. It is a reference label: its filter archives, but keeps security alerts in the Inbox by adding the sign-in alert subjects (Disposable mail, below, in the owner's language too) as `-subject:(...)` to the filter's query.
+Accounts and services is "label only": its filter archives and marks as read, but keeps security alerts in the Inbox by adding the sign-in alert subjects (Disposable mail, below, in the owner's language too) as `-subject:(...)` to the filter's query.
 
 ## Sub-labels (only if the owner wants them)
 
@@ -42,10 +43,11 @@ Two sibling labels (e.g. Travel/Bookings and Travel/Offers) must not overlap: ch
 
 | Operation | Query | Action |
 |---|---|---|
-| Promotions | `category:promotions -is:important -from:(<kept newsletters, all domains>)` | trash |
+| Offers (full path) | `category:promotions newer_than:30d -is:important -from:(<kept newsletters, all domains>)` | label Offers, archive, markRead; plus a filter `category:promotions -from:(<kept newsletters>)` with the same actions |
+| Promotions | `category:promotions -is:important -from:(<kept newsletters, all domains>)`, with `older_than:30d` when Offers is used | trash |
 | Important promotions (to review) | `category:promotions is:important -is:starred` | none: dryRun() counts it, run() does nothing |
 | Updates: noise | `category:updates from:(<noise senders>)` | trash |
-| Updates: old job alerts | `category:updates from:(<alert senders>) older_than:1m` | trash |
+| Updates: old job alerts | `category:updates from:(<alert senders>) older_than:1m` | trash, `evenIfLabeled: true` |
 | Updates: the rest (full path only) | `category:updates -is:important -from:(<transactional + kept newsletters, all domains>)` | trash |
 | Social | `category:social -is:important -subject:(password OR security OR "sign-in" OR code)` | trash |
 | Leftover newsletters | `from:(<list>)` | trash + filter with trash |
@@ -83,9 +85,12 @@ Excluding personal mail domains keeps every message written by a real person imp
 | Query | Action |
 |---|---|
 | `category:updates in:inbox older_than:1m -is:starred -label:<bookings label, if any>` | archive |
-| the Promotions query, with `older_than:7d` | trash |
-| the disposable mail queries | trash |
-| `label:<job alerts label> older_than:1m` | trash |
+| `label:offers older_than:30d` (full path with Offers) | trash, `evenIfLabeled: true` |
+| the Promotions query, with `older_than:7d` (light path, or without Offers) | trash |
+| the disposable mail queries | trash, `evenIfLabeled: true` |
+| `label:<job alerts label> older_than:1m` | trash, `evenIfLabeled: true` |
+
+Deletions skip labeled messages unless they have `evenIfLabeled: true`: a maintenance query that searches a label needs it, or it never trashes anything.
 
 ## Keywords in other languages
 
