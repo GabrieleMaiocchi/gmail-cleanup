@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       bump:
-        description: "Which part of the last release's number goes up (v1.2.3): patch = fixes (v1.2.4), minor = new features (v1.3.0), major = big changes (v2.0.0)"
+        description: "Leave \"Use workflow from\" on main. Which part of the last release's number goes up (v1.2.3): patch = fixes (v1.2.4), minor = new features (v1.3.0), major = big changes (v2.0.0)"
         type: choice
         options: [patch, minor, major]
         default: patch
@@ -32,7 +32,7 @@ jobs:
         # Claude Code treats every commit on main as an update.
         # A release made with github.token does not start this workflow again, so files are attached here.
         run: |
-          [[ "$GITHUB_REF_NAME" == main ]] || { echo "::error::Releases are made from main only"; exit 1; }
+          [[ "$GITHUB_REF_NAME" == main ]] || { echo "::error::\"Use workflow from\" was $GITHUB_REF_NAME: choose main there. That menu picks the branch to release, not the version: the version comes from the \"bump\" choice below it."; exit 1; }
           LAST=$(gh release list --limit 1 --exclude-drafts --exclude-pre-releases --json tagName -q '.[0].tagName')
           IFS=. read -r MAJOR MINOR PATCH <<< "${LAST:-v0.0.0}"; MAJOR=${MAJOR#v}
           case "$BUMP" in
