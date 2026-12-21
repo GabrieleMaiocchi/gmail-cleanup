@@ -15,6 +15,7 @@ const match = (m, q = '') => {
   if (/-is:starred/.test(q) && m.labelIds.includes('STARRED')) return false;
   if (/-has:userlabels/.test(q) && m.labelIds.some(l => l.startsWith('Label_'))) return false;
   const base = q.replace(/-is:starred|-has:userlabels|[()]/g, '').trim();
+  if (base === 'in:inbox') return m.labelIds.includes('INBOX');
   return !base || base === 'in:trash' || base === m.kind;
 };
 let inserted = [];
@@ -77,10 +78,13 @@ dryRun(); dryRun(); // second run must reset, not double up or hide messages
 assert.strictEqual(n(m => m.labelIds.includes(lab('Gmail Cleanup/To trash'))), 2500, 'dryRun marks all promos, idempotent');
 assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 0, 'dryRun deletes nothing');
 msgs.p0.labelIds.push('STARRED'); // the owner saves one by starring it
-run();
+out = []; run(); const runReport = out.join('\n');
 assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 2499, 'run trashes only marked');
 assert(!msgs.p0.labelIds.includes('TRASH'), 'starred message kept');
 assert(!lab('Gmail Cleanup/To trash'), 'to-trash label removed');
+// The starred promo and the 3 PayPal messages are left in the Inbox: run() lists them, people only counted.
+assert(/=== Left in the Inbox without a label: about 4 messages/.test(runReport), 'run reports what is left');
+assert(runReport.includes('promo.com') && runReport.includes('people at gmail.com 3') && !runReport.includes('mum@'), 'leftovers by sender');
 msgs.p0.labelIds.pop(); // unstarred, so the counts below stay round
 assert.strictEqual(n(m => m.labelIds.includes('INBOX') && m.kind === 'paypal'), 3, 'count-only op untouched');
 undo();
@@ -109,6 +113,7 @@ CONFIG.searches = ['paypal', 'category:social'];
 out = []; analyze(); const report = out.join('\n');
 assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 2500, 'analyze changes nothing');
 assert(report.includes('=== category:promotions') && report.includes('=== paypal'), 'default searches plus the extra ones');
+assert(report.includes('=== category:primary -in:sent -from:(gmail.com OR'), 'companies in Primary are searched');
 assert.strictEqual(report.split('=== category:social').length, 2, 'a repeated search runs once');
 assert(report.includes('people at gmail.com 3') && !report.includes('mum@') && !report.includes('Private'), 'people only counted');
 // With no forwarding addresses or no filters, the real API may answer null instead of an empty list.

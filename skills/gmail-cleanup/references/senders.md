@@ -20,6 +20,11 @@ A sender that is not in the table but clearly belongs to a genre (another bank, 
 | Travel | Flights | ryanair.com, ryanairemail.com, easyjet.com, ita-airways.com, wizzair.com, ... |
 | Travel | Buses | flixbus.com, flixbus.it, ... |
 | Travel | Accommodation | booking.com, airbnb.com, airbnb.it, ... |
+| Accounts and services | Google | accounts.google.com, google.com, payments.google.com |
+| Accounts and services | Apple, Microsoft | apple.com, id.apple.com, microsoft.com, accountprotection.microsoft.com |
+| Accounts and services | Streaming and subscriptions | spotify.com, netflix.com, primevideo.com, disneyplus.com, ... |
+| Accounts and services | Phone and internet | vodafone.it, windtre.it, iliad.it, fastweb.it, ... (tim.it is also a personal mail provider: use the company's sending addresses, not the whole domain) |
+| Accounts and services | Electricity and gas | enel.it, eniplenitude.com, a2a.eu, hera.it, edison.it, ... |
 | Social (to delete) | Facebook | facebookmail.com (notification@, friendupdates@, friendsuggestion@, pageupdates@) |
 | Social (to delete) | LinkedIn | messages-noreply@linkedin.com, invitations@linkedin.com, notifications-noreply@linkedin.com |
 | Social (to delete) | Instagram, TikTok, X | mail.instagram.com, tiktok.com, x.com |

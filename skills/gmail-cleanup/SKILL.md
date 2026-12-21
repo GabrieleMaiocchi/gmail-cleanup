@@ -25,7 +25,7 @@ The owner sees five steps and always knows which one they are on:
 4. **Cleanup:** one cycle that labels, deletes, creates filters and turns on maintenance.
 5. **Wrap-up:** before and after, plus an optional five-minute checklist.
 
-`Config.gs` is pasted **twice** in all (analysis, cleanup), plus once more only if a dry run needs a fix.
+`Config.gs` is pasted **twice** in all (analysis, cleanup), plus once more only if a dry run needs a fix or the owner wants the optional leftovers round.
 
 ## Guiding the owner
 
@@ -81,9 +81,9 @@ Every function that reads `CONFIG` prints `Mailbox: <address> | <configuration n
 
 | Function | What it does |
 |---|---|
-| `analyze()` | "Before" counts (messages, Inbox, unread); for the default searches (promotions, updates, social, primary, unread, important, large, codes, invoices) plus `CONFIG.searches`: estimated count, senders grouped by domain, up to 5 subjects; then the security check: forwarding, forwarding addresses, POP, IMAP and all existing filters. Changes nothing |
+| `analyze()` | "Before" counts (messages, Inbox, unread); for the default searches (promotions, updates, social, primary, companies in primary, unread, important, large, codes, invoices) plus `CONFIG.searches`: estimated count, senders grouped by domain, up to 5 subjects; then the security check: forwarding, forwarding addresses, POP, IMAP and all existing filters. Changes nothing |
 | `dryRun()` | for each operation: count and sample. Operations with `trash: true` are only **marked** with the label `Gmail Cleanup/To trash`. Messages that an operation of the same configuration labels are not marked, unless the trash operation has `evenIfLabeled: true`. Deletes nothing. Every dry run first clears the marks of the previous one |
-| `run()` | refuses to start if the operations changed since the last `dryRun()`. Applies the other operations' options (label, archive, ...) in the order they are listed, trashes **only** the marked messages that are not starred, creates the filters if there are any, turns on maintenance if `CONFIG.maintenance` is not empty, prints the "After" counts |
+| `run()` | refuses to start if the operations changed since the last `dryRun()`. Applies the other operations' options (label, archive, ...) in the order they are listed, trashes **only** the marked messages that are not starred, creates the filters if there are any, turns on maintenance if `CONFIG.maintenance` is not empty, prints the "After" counts and the senders **left in the Inbox without a label** |
 | `undo()` | restores from the trash everything trashed since the last `finish()` |
 | `finish()` | closes the cycle: deletes the service labels. Afterwards `undo()` no longer works, but the Gmail trash keeps everything for 30 days |
 | `disableMaintenance()` | turns off the monthly maintenance that `run()` turned on: `CONFIG.maintenance`, run on the first day of every month, with a report in the Inbox |
@@ -110,7 +110,8 @@ Step 4 runs **one** cycle:
 5. **It asks for explicit confirmation**, with one yes/no question.
 6. The owner runs `run()`.
 7. The assistant verifies: the log says how many were trashed and how many starred were kept, the trashed queries must return only the messages the owner chose to keep, the log lists the filters created and "Maintenance on". With mailbox access it also checks a sample of the trash (`in:trash label:gmail-cleanup-trashed`).
-8. The owner checks their mailbox, with the steps of "Check before closing" in `references/installation.md`, given in full: the Inbox and labels, then the trashed messages. A few messages they want back are restored by hand; if many are wrong, they run `undo()` instead of `finish()`, the assistant fixes the configuration and the cycle starts again. If everything is fine, they run `finish()`.
+8. **Leftovers,** from the end of the `run()` log ("Left in the Inbox without a label"): if company senders worth sorting are left, propose in one table where each goes (a label, the trash, or stays) and ask yes/no for an **optional short round**. It is the cleanup configuration plus the new lines (`name: 'Configuration 3: leftovers'`), because `Config.gs` always holds everything, maintenance included: then `dryRun()`, summary table, confirmation, `run()`. People are never sorted. If little is left, skip it and say so.
+9. The owner checks their mailbox, with the steps of "Check before closing" in `references/installation.md`, given in full: the Inbox and labels, then the trashed messages. A few messages they want back are restored by hand; if many are wrong, they run `undo()` instead of `finish()`, the assistant fixes the configuration and the cycle starts again. If everything is fine, they run `finish()`.
 
 **The summary table** comes before every confirmation, never as running text:
 
@@ -181,8 +182,9 @@ The owner runs `analyze()` once and pastes the result.
 3. Storage, only if the mailbox is full: the numbers from **one.google.com/storage** came with the result (Step 2). The free 15 GB are shared: if photos take the space, cleaning the mail frees little. Say so, and offer "If Google Photos takes the space" in `references/installation.md` in Step 5.
 4. From the Updates senders, the assistant makes three groups: **noise** (digests, streaks, app news, social digests, old job alerts), **transactional, to keep** (banks, insurance, utilities, public administration, healthcare, receipts, tickets, contracts, with **all their domains**) and **kept newsletters**.
 5. The assistant proposes **the whole plan in one table**, followed by at most four numbered questions, each with a recommended answer: who the important people are, with **all** their addresses (for Family or Work); which of the newsletters found they actually read; whether to keep social network notifications; any sub-labels and what their filters do. The owner approves or corrects everything in one reply. The plan holds:
-   - the labels (basic genres useful to the person: Family, Work, Finance, Invoices, Shopping, Travel; sub-labels only if wanted, examples in `references/queries.md`), and for each one what its filter does. Usually "important" labels (Family, bookings) stay in the Inbox, while "reference" labels (alerts, offers) are archived and marked as read;
+   - the labels (basic genres useful to the person: Family, Work, Finance, Invoices, Shopping, Travel, Accounts and services; sub-labels only if wanted, examples in `references/queries.md`), and for each one what its filter does. Usually "important" labels (Family, bookings) stay in the Inbox, while "reference" labels (alerts, offers) are archived and marked as read;
    - the three Updates groups and the protected senders;
+   - the companies writing to Primary (the "companies in primary" search): category deletions never touch Primary, so each one goes into a label, into an explicit deletion, or stays;
    - what goes to the trash, with the estimated counts;
    - importance and monthly maintenance, in one line each.
 
@@ -196,6 +198,7 @@ One configuration (`name: 'Configuration 2 of 2: cleanup'`) with everything appr
    - Updates: noise, old job alerts and, in the full path only, the rest;
    - social network notifications, keeping security alerts;
    - leftover newsletters, plus a filter with `trash: true` on the same list, so they do not come back;
+   - companies in Primary the owner does not need, by explicit `from:` list;
    - disposable mail, with `evenIfLabeled: true`: OTP codes, shipping notices, sign-in alerts, past invitations. Order confirmations are kept;
    - storage, if the mailbox is full: the groups the owner chose. Attachments to keep are downloaded to the **computer** first: saving them to Drive frees no space.
 3. **Importance:** `important: false` on the importance query, and `markRead: true` on `category:promotions is:unread` if the owner wants. Filters with `important: false` for the automated senders Gmail keeps marking. The owner decides which labels are "important".
