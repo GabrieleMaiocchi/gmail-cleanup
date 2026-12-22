@@ -1,4 +1,4 @@
-// Demo mailbox: about 1200 realistic messages in a throwaway Gmail account, to rehearse the whole
+// Demo mailbox: about 1250 realistic messages in a throwaway Gmail account, to rehearse the whole
 // skill (interview, analysis, cleanup) as a real owner would, before every release. Never on a real
 // mailbox. Nothing is sent: the messages are written straight into the mailbox, with dates up to
 // 3 years old. What to check afterwards is in test/RELEASE-CHECKLIST.md.
