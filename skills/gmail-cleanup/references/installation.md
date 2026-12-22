@@ -1,5 +1,7 @@
 # Installing the script (instructions for the mailbox owner)
 
+What you click or read on screen is in bold, with Google's Italian name in parentheses: "**Run** (**Esegui**)". In other languages, look for the button in the same place.
+
 ## How it works
 
 - A small program (the "script") does the cleanup inside your Gmail. You install it once, from a computer.
@@ -15,7 +17,7 @@
 3. **It cannot send anything outside.** It has no permission to connect to the internet and no command that sends mail. To check: open **Code.gs**, press Ctrl+F and search for `.send(` and `UrlFetchApp`. Nothing is found.
 4. **It cannot delete anything for good.** What it deletes goes to the Gmail trash and stays there for 30 days.
 5. **What the assistant sees:** only what you paste in the chat, that is the results of the script: the addresses and subjects of companies, never the text of your messages. Mail from people (gmail.com, outlook, icloud, ...) is only counted, without addresses or subjects. If you connected Gmail to the assistant (a "connector"), the assistant can also read your mail directly: you decide, and you can disconnect it at any time.
-6. **"Google hasn't verified this app"** appears because the script is a private copy you create yourself, not an app published for the public. To remove it at any time: **myaccount.google.com/connections** → "Gmail Cleanup" → remove access.
+6. **"Google hasn't verified this app"** (**"Google non ha verificato questa app"**) appears because the script is a private copy you create yourself, not an app published for the public. To remove it at any time: **myaccount.google.com/connections** → **Gmail Cleanup** → remove its access.
 
 ## 0. Before you start
 
@@ -28,11 +30,11 @@ Everything you have to copy (links, names, files) the assistant gives you in a b
 
 ## 1. Create the project
 
-1. Open **script.google.com** (in the private window, if you use one). If it asks you to sign in, use **only** the address to clean. If a welcome page appears, click **Start Scripting**.
+1. Open **script.google.com** (in the private window, if you use one). If it asks you to sign in, use **only** the address to clean. If a welcome page appears, click its button to start (**Start Scripting**).
 2. Click the round picture at the top right: it must show the right address.
-3. Click **New project**.
-4. Click **Untitled project** at the top left, type **Gmail Cleanup**, click **Rename**.
-5. In the left menu, click the gear (**Project Settings**) and tick **Show "appsscript.json" manifest file in editor**.
+3. Click **New project** (**Nuovo progetto**).
+4. Click **Untitled project** (**Progetto senza titolo**) at the top left, type **Gmail Cleanup**, click **Rename** (**Rinomina**).
+5. In the left menu, click the gear (**Project Settings**, **Impostazioni progetto**) and tick **Show "appsscript.json" manifest file in editor** (**Mostra il file manifest "appsscript.json" nell'editor**).
 6. Click the `< >` icon (**Editor**) to go back.
 
 ## 2. Paste the files
@@ -43,17 +45,17 @@ The new project already has a file called **Code.gs**. Its name follows the lang
 
 1. On the left, click **appsscript.json**. Click in the code, press **Ctrl+A** (Mac: Cmd+A), then **Ctrl+V** to paste.
 2. Open the program's page in a new tab: **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/main/skills/gmail-cleanup/assets/Code.gs**. It is plain text: press **Ctrl+A**, then **Ctrl+C**. Back in the script, click **Code.gs**, click in the code, **Ctrl+A**, **Ctrl+V**.
-3. Click **+** next to "Files" → **Script**, type **Config**, press Enter. Press Ctrl+A in the new file and paste.
+3. Click **+** next to **Files** (**File**) → **Script**, type **Config**, press Enter. Press Ctrl+A in the new file and paste.
 4. Press **Ctrl+S** to save.
 
 ## 3. Authorize
 
 1. On the left, click **Code.gs**: the menu at the top only lists the functions of the file that is open.
-2. At the top, in the menu next to **Debug**, choose **analyze**. Click **Run**.
-3. The window "Authorization required" appears. Click **Review permissions** and choose your address.
-4. The page "Google hasn't verified this app" appears: it is normal, the script is yours. In the notice at the bottom, click the link **Go to Gmail Cleanup (unsafe)**: it leads straight to the permissions. Do not click the email address in the notice: it is your own, and clicking it only opens a new email. (Only if the link is not there, click **Advanced** to show it.)
-5. Tick all the boxes (or **Select all**) and click **Allow**. You are back in the script and it starts by itself.
-6. Wait for "Execution completed" in the log at the bottom.
+2. At the top, in the menu next to **Debug**, choose **analyze**. Click **Run** (**Esegui**).
+3. The window **Authorization required** (**Autorizzazione richiesta**) appears. Click **Review permissions** (**Rivedi autorizzazioni**) and choose your address.
+4. The page **Google hasn't verified this app** (**Google non ha verificato questa app**) appears: it is normal, the script is yours. In the notice at the bottom, click the link **Go to Gmail Cleanup (unsafe)** (**Vai a Gmail Cleanup (non sicuro)**): it leads straight to the permissions. Do not click the email address in the notice: it is your own, and clicking it only opens a new email. (Only if the link is not there, click **Advanced** (**Avanzate**) to show it.)
+5. Tick all the boxes (or **Select all**, **Seleziona tutto**) and click **Allow** or **Continue** (**Consenti**, **Continua**). You are back in the script and it starts by itself.
+6. Wait for **Execution completed** (**Esecuzione completata**) in the log at the bottom (**Execution log**, **Log di esecuzione**).
 7. The first line says **Mailbox:**, an address and the name of the configuration. If the address is not the right one, stop and tell the assistant.
 8. Send the result to the assistant: click inside the log, **Ctrl+A**, **Ctrl+C**, then **Ctrl+V** in the chat. If Ctrl+A selects the whole page, select the log with the mouse ("Send the result to the assistant", section 4).
 
@@ -71,24 +73,24 @@ The assistant gives these steps in full each time, as a numbered list.
 **Run a function:**
 1. On the left, click **Code.gs**: the menu at the top only lists the functions of the file that is open.
 2. In the menu next to **Debug**, choose the function the assistant names.
-3. Click **Run**.
-4. Wait for "Execution completed" in the log at the bottom. Its first line shows the name of the instructions: it must be the one the assistant gave you.
+3. Click **Run** (**Esegui**).
+4. Wait for **Execution completed** (**Esecuzione completata**) in the log at the bottom. Its first line shows the name of the instructions: it must be the one the assistant gave you.
 
 **Send the result to the assistant:**
 1. Click inside the log at the bottom.
 2. Press **Ctrl+A**, then **Ctrl+C**. If Ctrl+A selects the whole page instead of the log, select it with the mouse: click just before the first word of the log, scroll to the end, hold **Shift** and click after the last word. Then Ctrl+C.
 3. Paste it in the chat with **Ctrl+V** and send.
 
-**Save a message from deletion:** **star** it (the ☆ next to the message). Starred messages are never deleted, not even by the monthly maintenance. To see what is about to be deleted: in Gmail, left menu (under **More**) → **Gmail Cleanup** → **To trash**.
+**Save a message from deletion:** **star** it (the ☆ next to the message). Starred messages (**Speciali**) are never deleted, not even by the monthly maintenance. To see what is about to be deleted: in Gmail, left menu (under **More**, **Altro**) → **Gmail Cleanup** → **To trash**.
 
 ## 5. Check before closing
 
 After **run**, before **finish**:
 
-1. Open Gmail. Look at the Inbox and at the new labels on the left: is it what you expected?
+1. Open Gmail. Look at the Inbox (**Posta in arrivo**) and at the new labels on the left: is it what you expected?
 2. Paste this in Gmail's search box and press Enter: `in:trash label:gmail-cleanup-trashed`. These are the messages just moved to the trash. Scroll through them.
 3. Something you want back?
-   - **A few messages:** open each one and click **Move to Inbox**.
+   - **A few messages:** open each one and click **Move to Inbox** (**Sposta in Posta in arrivo**).
    - **Many, or a whole group:** do not run finish. Run **undo** (see "Run a function") and tell the assistant what was wrong: it puts back everything trashed in this cycle, and the assistant fixes the instructions.
 4. Everything is fine: run **finish** (see "Run a function"). It deletes the temporary labels. After finish, undo no longer works, but the Gmail trash keeps everything for 30 days: do not empty it for a few days.
 
@@ -102,13 +104,13 @@ After **run**, before **finish**:
 
 The free 15 GB are shared by Gmail, Drive and Photos. If photos take most of it, cleaning the mail frees little. On a computer, at **photos.google.com**:
 
-1. **Delete the big ones:** open `photos.google.com/quotamanagement` (Manage storage). It lists large photos and videos, screenshots and blurry photos. Deleted items go to the Photos trash: the space comes back when the trash is emptied. If the phone syncs with Google Photos, they disappear from the phone too.
-2. **Compress what is already saved:** Settings (gear) → **Manage storage** → **Recover storage**. It turns the photos and videos saved in "Original quality" into "Storage saver": photos above 16 MP become 16 MP, videos above 1080p become 1080p. It applies to everything, cannot be undone and cannot pick single items: first download to the computer the originals you care about. It can be done once a day and takes a few hours. Some accounts do not have it.
-3. **Future photos:** Settings → **Backup quality** → **Storage saver**.
+1. **Delete the big ones:** open `photos.google.com/quotamanagement` (**Manage storage**, **Gestisci spazio di archiviazione**). It lists large photos and videos, screenshots and blurry photos. Deleted items go to the Photos trash: the space comes back when the trash is emptied. If the phone syncs with Google Photos, they disappear from the phone too.
+2. **Compress what is already saved:** Settings (gear, **Impostazioni**) → **Manage storage** → **Recover storage** (**Recupera spazio di archiviazione**). It turns the photos and videos saved in **Original quality** (**Qualità originale**) into **Storage saver** (**Risparmio spazio di archiviazione**): photos above 16 MP become 16 MP, videos above 1080p become 1080p. It applies to everything, cannot be undone and cannot pick single items: first download to the computer the originals you care about. It can be done once a day and takes a few hours. Some accounts do not have it.
+3. **Future photos:** Settings → **Backup quality** (**Qualità del backup**) → **Storage saver**.
 
 ## If something goes wrong
 
-Copy the message you see into the chat (or send a screenshot). The most common:
+Copy the message you see into the chat (or send a screenshot). The most common (Google may show them in Italian: the assistant matches them by meaning):
 
 | Message | Fix |
 |---|---|

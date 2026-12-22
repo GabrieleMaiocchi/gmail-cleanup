@@ -11,7 +11,7 @@ This skill guides the assistant (any AI) through cleaning up a Gmail mailbox. Th
 - **The assistant** runs the interview, writes the script configurations, reads the reports, checks the results and proposes the next step.
 - **The owner** installs the script once, pastes the configurations, runs the functions and approves deletions. They are the reviewer.
 
-Talk to the owner in their language, installation instructions included: translate them, do not hand over the English text. Label names follow the owner's language too (the English names below are defaults). Menu and button names here are Google's English ones: give the owner the names they see on their screen, with the English one in parentheses if unsure.
+Talk to the owner in their language, installation instructions included: translate them, do not hand over the English text. Label names follow the owner's language too (the English names below are defaults). Menu and button names are Google's English ones, followed in `references/installation.md` by the Italian ones Google shows, in parentheses: give the owner the exact name on their screen (the Italian one, word for word, for Italian owners). Never make up or paraphrase a button name; in other languages, translate it and add the English one in parentheses.
 
 **Duration: about 1 hour** in all, from a computer: about 15 minutes to install, the rest for the analysis and the cleanup. Say it in the first message. Speed matters: never add steps, configurations or manual checks the path below does not ask for.
 
@@ -156,7 +156,7 @@ Do not ask, say it only when it matters:
 
 - **Computer:** say in the first message that installation needs one; a phone is fine only afterwards.
 - **Work or school account:** only if the address does not end in `@gmail.com`, warn that the administrator may block scripts.
-- **Backup:** not needed, the trash keeps everything for 30 days. Only if the owner asks: **takeout.google.com** → "Deselect all" → tick only **Mail**, download the `.mbox` archive to the computer, **not** to Google Drive, while the analysis runs.
+- **Backup:** not needed, the trash keeps everything for 30 days. Only if the owner asks: **takeout.google.com** → **Deselect all** (**Deseleziona tutto**) → tick only **Mail** (**Posta**), download the `.mbox` archive to the computer, **not** to Google Drive, while the analysis runs.
 
 Everything else (important people, newsletters, social notifications, sub-labels, filter actions) is asked in Step 3, with the plan: with the real senders in front of them, the owner answers faster and better.
 
@@ -166,7 +166,7 @@ Guide the owner through `references/installation.md` in **three messages**, each
 
 1. **Project:** sections 0 and 1, then 2.1 with `appsscript.json` in a code block. They reply when it is pasted.
 2. **Program and instructions:** 2.2 with the link to `Code.gs`, then 2.3 and 2.4 with `Config.gs` in a code block. They reply when it is saved.
-3. **Authorization and first run:** the privacy points in two lines, then section 3, which ends with `analyze()`. Give its steps as written: on the "hasn't verified" page the link **Go to Gmail Cleanup (unsafe)** is already in the notice, so do not send the owner to **Advanced** first, nor to the email address shown there. They paste the result. If storage is full, the same message asks them to open **one.google.com/storage** while `analyze()` runs and to send, **in one message**, the result and how much Gmail, Drive and Photos use.
+3. **Authorization and first run:** the privacy points in two lines, then section 3, which ends with `analyze()`. Give its steps as written: on the "hasn't verified" page the link **Go to Gmail Cleanup (unsafe)** is already in the notice, so do not send the owner to **Advanced** (**Avanzate**) first, nor to the email address shown there. They paste the result. If storage is full, the same message asks them to open **one.google.com/storage** while `analyze()` runs and to send, **in one message**, the result and how much Gmail, Drive and Photos use.
 
 If the owner gets stuck, go through that part one action at a time, then return to the three messages.
 
@@ -216,9 +216,9 @@ After the cycle, check that sibling labels do not overlap (`label:a label:b` = 0
 1. **Before and after:** from the "Before" line of `analyze()` and the "After" line of `run()`, tell the owner in one line how many messages left the Inbox and the mailbox.
 2. **Trash:** with mailbox access, also review the trash yourself (`in:trash label:gmail-cleanup-trashed`) before `finish()` and have anything of value restored: receipts, certificates, appointments, job application outcomes. Tell the owner not to empty the trash for a few days.
 3. **Optional checklist,** about five minutes, each item with one line on why. The first is recommended, the others can be skipped:
-   - **myaccount.google.com/security-checkup**: follow what it flags (2-Step Verification, recovery email and phone, unknown devices and apps), then Gmail → Settings → Accounts and Import → "Grant access to your account": no unknown delegates;
-   - Gmail → side menu → **"Manage subscriptions"**: unsubscribe from what they do not read. For unknown or suspicious senders, do **not** unsubscribe, because it confirms the address is active: use "Report spam" or "Block sender";
-   - phone: Gmail app → Settings → account → Notifications → **"High priority only"**;
+   - **myaccount.google.com/security-checkup**: follow what it flags (2-Step Verification, recovery email and phone, unknown devices and apps), then Gmail → Settings → **Accounts and Import** (**Account e importazione**) → **Grant access to your account** (**Concedi l'accesso al tuo account**): no unknown delegates;
+   - Gmail → side menu → **Manage subscriptions** (**Gestisci iscrizioni**): unsubscribe from what they do not read. For unknown or suspicious senders, do **not** unsubscribe, because it confirms the address is active: use **Report spam** (**Segnala come spam**) or **Block sender** (**Blocca mittente**);
+   - phone: Gmail app → Settings → account → Notifications → **High priority only** (**Solo priorità alta**);
    - only if storage is full and Photos takes much of it: "If Google Photos takes the space" in `references/installation.md`, with its steps in full.
 4. **After a few days,** if the assistant has mailbox access: `label:x newer_than:7d` for each label, to see that filters work on new mail.
 5. **Summary for the owner:** labels and filters created, what was deleted, before and after, maintenance active and remaining steps. The same summary goes into the state file.
