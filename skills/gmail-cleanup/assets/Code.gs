@@ -312,8 +312,8 @@ function checkSecurity_() {
   filters.forEach(function (f) {
     const c = f.criteria || {};
     const a = f.action || {};
-    const criteria = [c.from && 'from: ' + c.from, c.to && 'to: ' + c.to, c.subject && 'subject: ' + c.subject, c.query && 'query: ' + c.query]
-      .filter(Boolean).join(' | ');
+    const criteria = hidePeople_([c.from && 'from: ' + c.from, c.to && 'to: ' + c.to, c.subject && 'subject: ' + c.subject, c.query && 'query: ' + c.query]
+      .filter(Boolean).join(' | '));
     const actions = [
       (a.addLabelIds || []).map(function (id) { return '+' + (names[id] || id); }).join(' '),
       (a.removeLabelIds || []).map(function (id) { return '-' + (names[id] || id); }).join(' '),
@@ -438,6 +438,15 @@ function headers_(id) {
     headersById[id] = headers;
   }
   return headersById[id];
+}
+
+// A person's address in a filter (from:mum@gmail.com) becomes [person at gmail.com]: people never reach
+// the chat. Company addresses stay, so a filter that hides a bank's mail can still be recognized.
+// Forwarding addresses are printed as they are: the owner must see where their mail goes.
+function hidePeople_(text) {
+  return text.replace(/[^\s()<>"',;:|]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi, function (all, domain) {
+    return PERSONAL.test(domain.toLowerCase()) ? '[person at ' + domain.toLowerCase() + ']' : all;
+  });
 }
 
 // Prints the senders grouped by domain and a few subjects, in two lines, so the log is short to paste:

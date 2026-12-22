@@ -139,6 +139,11 @@ settings.Filters.list = () => null; settings.ForwardingAddresses.list = () => nu
 out = []; analyze();
 assert(out.join('\n').includes('no filters'), 'analyze survives empty answers');
 settings.Filters.list = realFilters; settings.ForwardingAddresses.list = realForwarding;
+// Filters on people: the report shows only their provider; company addresses stay visible.
+filters.push({ criteria: { from: 'Mum@gmail.com', query: 'from:(sicurezza@bank.it OR dad@libero.it)' }, action: { addLabelIds: ['TRASH'] } });
+out = []; checkSecurity_(); const security = out.join('\n');
+assert(!/mum@|dad@/i.test(security) && security.includes('from: [person at gmail.com] | query: from:(sicurezza@bank.it OR [person at libero.it])'), 'people hidden in filters');
+filters.pop();
 
 // One cycle: what gets a label in the same configuration is not trashed, and run() also
 // creates the filters and turns maintenance on.
