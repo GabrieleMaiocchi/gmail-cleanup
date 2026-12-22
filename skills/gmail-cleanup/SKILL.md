@@ -77,7 +77,9 @@ No special tools: it only needs to write text and read what the owner pastes.
 
 ## Script functions
 
-Every function that reads `CONFIG` prints `Mailbox: <address> | <configuration name>` on the first line.
+Every function that reads `CONFIG` prints `Mailbox: <address> | <configuration name> | program <version>` on the first line.
+
+**These instructions go with `program main`.** If the first line names another version, or none, the owner has a copy of `Code.gs` from another release: before going on, they copy it again from the link (installation step 2.2), paste it into `Code.gs`, save and run the same function again. A different version may work differently from what is written here.
 
 | Function | What it does |
 |---|---|
@@ -180,7 +182,7 @@ The `Config.gs` handed over here is **already the analysis configuration** (`nam
 
 The owner runs `analyze()` once and pastes the result.
 
-1. The first line is `Mailbox: <address> | <name>`. If the address is not the one chosen in the interview, stop: the script was installed in the wrong account. Start again in a private window.
+1. The first line is `Mailbox: <address> | <name> | program <version>`. If the address is not the one chosen in the interview, stop: the script was installed in the wrong account. Start again in a private window. If the version is not the one in "Script functions", have `Code.gs` copied again.
 2. Security, from the security part of the log: forwarding or filters that forward to unknown addresses, filters that delete mail, POP enabled for no reason. If forwarding, filters or delegates show up that the owner did not create, stop. Change the password, remove anything suspicious and only then continue.
 3. Storage, only if the mailbox is full: the numbers from **one.google.com/storage** came with the result (Step 2). The free 15 GB are shared: if photos take the space, cleaning the mail frees little. Say so, and offer "If Google Photos takes the space" in `references/installation.md` in Step 5.
 4. **Every company sender** of the census (end of the log) gets a destination: recognize each one from its domain and its addresses (`references/senders.md` and what you know about the company) and put it into a label, a disposable mail rule, the trash, or leave it. Ask only about the ones you cannot tell. If the log ends with "Time is up: run senders()", the owner runs it (steps in full) and pastes that too.

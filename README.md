@@ -107,3 +107,5 @@ test/demo-mailbox.gs       fills a throwaway Gmail account with 1000 realistic m
 build.sh                   builds dist/ (zip + single file); GitHub Actions runs it and attaches the files to each release
 README.it.md               the guide for non-developers, in Italian
 ```
+
+Releases: Actions → **Test and release** → **Run workflow** from main, choosing patch, minor or major. The workflow tags a commit of its own where `Code.gs` carries the version (`program v1.2.3` on the first line of every report) and builds the release files with links to that tag's `Code.gs`. So a release always hands over the program it was written for, and the assistant notices an old copy. The source keeps `program main`.

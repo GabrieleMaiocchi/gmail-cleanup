@@ -21,6 +21,11 @@
 //   disableMaintenance()  turns off the monthly cleanup
 //   maintenance()         the monthly cleanup itself, run by Google on the first day of the month
 
+// The release this copy comes from, printed on the first line of every report: the assistant checks it
+// against the version its instructions expect. "main" is a copy of the latest code, not of a release.
+// The release workflow writes the number here; never change it by hand.
+const VERSION = 'main';
+
 // Service labels: used by the script to remember what it marked and what it trashed.
 const ROOT = 'Gmail Cleanup';
 const TO_TRASH = ROOT + '/To trash'; // in search: label:gmail-cleanup-to-trash
@@ -361,9 +366,11 @@ function fingerprint_(config) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(config.operations), Utilities.Charset.UTF_8).join(',');
 }
 
-// The first line of every report: the owner checks the address and that they pasted the right Config.gs.
+// The first line of every report: the owner checks the address and that they pasted the right Config.gs,
+// the assistant that the program is the version its instructions go with.
 function printHeader_() {
-  console.log('Mailbox: ' + Gmail.Users.getProfile('me').emailAddress + ' | ' + (CONFIG.name || 'configuration without a name'));
+  console.log('Mailbox: ' + Gmail.Users.getProfile('me').emailAddress + ' | ' + (CONFIG.name || 'configuration without a name') +
+    ' | program ' + VERSION);
 }
 
 // Printed by analyze() and run(): the assistant shows the owner the before and after.
