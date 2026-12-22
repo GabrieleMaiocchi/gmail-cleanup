@@ -167,7 +167,7 @@ Guide the owner through `references/installation.md` in **three messages**, each
 
 1. **Project:** sections 0 and 1, then 2.1 with `appsscript.json` in a code block. They reply when it is pasted.
 2. **Program and instructions:** 2.2 with the link to `Code.gs`, then 2.3 and 2.4 with `Config.gs` in a code block. They reply when it is saved.
-3. **Authorization and first run:** the privacy points in two lines, then section 3, which ends with `analyze()`. Give its steps as written: on the "hasn't verified" page the link **Go to Gmail Cleanup (unsafe)** is already in the notice, so do not send the owner to **Advanced** (**Avanzate**) first, nor to the email address shown there. They paste the result. If storage is full, the same message asks them to open **one.google.com/storage** while `analyze()` runs and to send, **in one message**, the result and how much Gmail, Drive and Photos use.
+3. **Authorization and first run:** the privacy points in two lines, then section 3, which ends with `analyze()`. Give its steps as written: on the "hasn't verified" page the link **Go to Gmail Cleanup (unsafe)** is already in the notice, so send the owner to **Advanced** (**Avanzate**) only if they do not see that link, and never to the email address shown there. They paste the result. If storage is full, the same message asks them to open **one.google.com/storage** while `analyze()` runs and to send, **in one message**, the result and how much Gmail, Drive and Photos use.
 
 If the owner gets stuck, go through that part one action at a time, then return to the three messages.
 
