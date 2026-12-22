@@ -199,12 +199,12 @@ The owner runs `analyze()` once and pastes the result.
 
 One configuration (`name: 'Configuration 2 of 2: cleanup'`) with everything approved in step 3, in this order:
 
-1. **Labels** (full path only): for every label the query (`references/queries.md`) in `CONFIG.operations` for existing mail and in `CONFIG.filters` for future mail, both with `archive: true, markRead: true` when the label is "label only". Offers included (queries in `references/queries.md`, Cleanup).
+1. **Labels** (full path only): for every label one operation with the query (`references/queries.md`) and `filter: true`, which also creates the filter for future mail, with `archive: true, markRead: true` when the label is "label only". Write each rule once: `CONFIG.filters` only holds filters with no operation (such as `important: false`). Offers included (queries in `references/queries.md`, Cleanup).
 2. **Deletions**, all `trash: true`, each with its own name so the dry run reports them separately:
    - promotions (protected senders excluded): with Offers, only those older than 30 days;
    - Updates: noise, old job alerts (with `evenIfLabeled: true`, since they may already have their label) and, in the full path only, the rest;
    - social network notifications, keeping security alerts;
-   - leftover newsletters, plus a filter with `trash: true` on the same list, so they do not come back;
+   - leftover newsletters, with `filter: true`, so they do not come back;
    - companies in Primary the owner does not need, by explicit `from:` list;
    - disposable mail, with `evenIfLabeled: true`: OTP codes, shipping notices (by subject and by courier), file transfer links, sign-in alerts, past invitations. Order confirmations are kept;
    - storage, if the mailbox is full: the groups the owner chose. Attachments to keep are downloaded to the **computer** first: saving them to Drive frees no space.

@@ -160,7 +160,7 @@ function run() {
     console.log('Nothing to trash.');
   }
   // Both are safe to repeat: existing filters are skipped and the old trigger is replaced.
-  if (config.filters.length) createFilters_();
+  if (filters_(config).length) createFilters_();
   if (config.maintenance.length) enableMaintenance_();
   printCounts_('After');
   // What no operation took care of: the assistant may propose a short extra round for it.
@@ -324,11 +324,21 @@ function checkSecurity_() {
   console.log('\nCheck by hand: delegates (Settings > Accounts and Import), 2-Step Verification, devices and connected apps.');
 }
 
+// Every filter to create: those in CONFIG.filters, plus one for each operation with filter set.
+// filter: true reuses the operation's query, filter: 'query' gives the filter its own (Offers: without
+// newer_than). Both keep the operation's actions, so a rule is written once in Config.gs, not twice.
+function filters_(config) {
+  return config.filters.concat(config.operations.filter(function (op) { return op.filter; }).map(function (op) {
+    return { query: typeof op.filter === 'string' ? op.filter : op.query, label: op.label, archive: op.archive,
+      markRead: op.markRead, important: op.important, trash: op.trash };
+  }));
+}
+
 // A filter is skipped when one with the same query already exists, so running it twice is safe.
 function createFilters_() {
   const existing = items_(Gmail.Users.Settings.Filters.list('me'), 'filter')
     .map(function (f) { return (f.criteria || {}).query; });
-  for (const f of config_().filters) {
+  for (const f of filters_(config_())) {
     if (existing.indexOf(f.query) >= 0) { console.log('Already exists: ' + f.query); continue; }
     const [add, remove] = labelChanges_(f);
     const action = {};
