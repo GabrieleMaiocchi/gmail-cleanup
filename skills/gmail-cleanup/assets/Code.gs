@@ -461,13 +461,16 @@ function hideSenders_(value) {
   });
 }
 
-// A filter's query: senders as above, subjects as privateSubject_, other operators (category:, label:,
-// older_than:, ...) as they are, free words and quoted phrases as [text].
+// A filter's query: senders as above, subjects as privateSubject_, generic operators (category:, is:,
+// older_than:, ...) and labels as they are (the report shows label names in the actions too), the
+// values of the others (filename:, ...), free words and quoted phrases as [text].
+// Limit, the same as the census: a person writing from a domain of their own looks like a company.
 function hideQuery_(query) {
   return query.replace(/(-?)(\w+):(\([^)]*\)|"[^"]*"|[^\s()]+)|"[^"]*"|[^\s()"]+/g, function (all, neg, op, value) {
     if (op) {
       if (/^(from|to|cc|bcc|deliveredto|list)$/i.test(op)) return neg + op + ':' + hideSenders_(value);
-      return /^subject$/i.test(op) ? neg + op + ':' + privateSubject_(value) : all;
+      if (/^subject$/i.test(op)) return neg + op + ':' + privateSubject_(value);
+      return /^(is|has|in|category|label|older_than|newer_than|older|newer|larger|smaller|size)$/i.test(op) ? all : neg + op + ':[text]';
     }
     return /^-?(OR|AND)$/.test(all) ? all : '[text]';
   });

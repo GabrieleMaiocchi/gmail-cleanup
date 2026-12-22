@@ -142,12 +142,12 @@ settings.Filters.list = realFilters; settings.ForwardingAddresses.list = realFor
 // Filters on people: the report shows only their provider; company addresses stay visible.
 filters.push({ criteria: { from: 'Mum@gmail.com', query: 'from:(sicurezza@bank.it OR dad@libero.it)' }, action: { addLabelIds: ['TRASH'] } },
   { criteria: { from: '(Mario Rossi OR bank.it)', to: 'owner@example.com', subject: 'Referto 2024 per Owner' }, action: { addLabelIds: ['TRASH'] } },
-  { criteria: { from: 'm.rossi', query: 'from:mario.rossi OR "Mario Rossi" fattura -is:starred category:updates subject:(Owner 12)' }, action: { addLabelIds: ['TRASH'] } });
+  { criteria: { from: 'm.rossi', query: 'from:mario.rossi OR "Mario Rossi" fattura -is:starred category:updates subject:(Owner 12) filename:mario.pdf' }, action: { addLabelIds: ['TRASH'] } });
 out = []; checkSecurity_(); const security = out.join('\n');
 assert(!/mum@|dad@|mario|rossi|2024/i.test(security), 'no people, names or numbers in the filter report');
 assert(security.includes('from: [person at gmail.com] | query: from:(sicurezza@bank.it OR [person at libero.it])'), 'company addresses stay');
 assert(security.includes('from: ([name] [name] OR bank.it) | to: owner@example.com | subject: Referto # per [name]'), 'names and subjects hidden');
-assert(security.includes('from: [name] | query: from:[name] OR [text] [text] -is:starred category:updates subject:([name] #)'), 'names hidden in queries');
+assert(security.includes('from: [name] | query: from:[name] OR [text] [text] -is:starred category:updates subject:([name] #) filename:[text]'), 'names hidden in queries');
 filters.splice(-3);
 
 // One cycle: what gets a label in the same configuration is not trashed, and run() also
