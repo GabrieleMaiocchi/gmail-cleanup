@@ -8,13 +8,24 @@ const assert = require('assert');
 // four searches, "promo", "paypal", "in:trash" and '' (everything), plus the -is:starred and
 // -has:userlabels exclusions the script adds to deletions.
 const msgs = {};
-for (let i = 0; i < 2500; i++) msgs['p' + i] = { labelIds: ['INBOX', 'CATEGORY_PROMOTIONS'], kind: 'promo' };
-for (let i = 0; i < 3; i++) msgs['f' + i] = { labelIds: ['INBOX'], kind: 'paypal' };
+for (let i = 0; i < 2500; i++) msgs['p' + i] = { labelIds: ['INBOX', 'CATEGORY_PROMOTIONS'], kind: 'promo', from: 'X <x@promo.com>', subject: 'Sale' };
+for (let i = 0; i < 3; i++) msgs['f' + i] = { labelIds: ['INBOX'], kind: 'paypal', from: 'Mum <mum@gmail.com>', subject: 'Private' };
 let labels = [{ id: 'INBOX', name: 'INBOX' }, { id: 'TRASH', name: 'TRASH' }], nextId = 1, filters = [], triggers = [];
+// It also understands from:<domain>, from:(a OR b) and their negations, and the -in:/-category: exclusions
+// of the sender census.
 const match = (m, q = '') => {
   if (/-is:starred/.test(q) && m.labelIds.includes('STARRED')) return false;
   if (/-has:userlabels/.test(q) && m.labelIds.some(l => l.startsWith('Label_'))) return false;
-  const base = q.replace(/-is:starred|-has:userlabels|[()]/g, '').trim();
+  const domain = m.from.replace(/.*@|>.*/g, '');
+  const fromHit = list => list.split(' OR ').some(d => domain === d || domain.endsWith('.' + d));
+  let rest = q;
+  for (const [all, neg, list] of [...q.matchAll(/(-?)from:(?:\(([^)]*)\)|([^\s()]+))/g)].map(r => [r[0], r[1], r[2] || r[3]])) {
+    if (neg ? fromHit(list) : !fromHit(list)) return false;
+    rest = rest.replace(all, '');
+  }
+  if (/-category:promotions/.test(rest) && m.labelIds.includes('CATEGORY_PROMOTIONS')) return false;
+  rest = rest.replace(/-in:\w+|-category:\w+/g, '');
+  const base = rest.replace(/-is:starred|-has:userlabels|[()]/g, '').trim();
   if (base === 'in:inbox') return m.labelIds.includes('INBOX');
   return !base || base === 'in:trash' || base === m.kind;
 };
@@ -39,9 +50,7 @@ global.Gmail = { Users: {
       return { messages: ids.slice(start, end).map(id => ({ id })), nextPageToken: end < ids.length ? String(end) : undefined, resultSizeEstimate: ids.length };
     },
     insert(r) { inserted.push(r); },
-    get: (_, id) => ({ payload: { headers: msgs[id].kind === 'paypal'
-      ? [{ name: 'From', value: 'Mum <mum@gmail.com>' }, { name: 'Subject', value: 'Private' }]
-      : [{ name: 'From', value: 'X <x@promo.com>' }, { name: 'Subject', value: 'Sale' }] } }),
+    get: (_, id) => ({ payload: { headers: [{ name: 'From', value: msgs[id].from }, { name: 'To', value: msgs[id].to || '' }, { name: 'Subject', value: msgs[id].subject }] } }),
     batchModify(r) {
       assert(r.ids.length <= 1000); // the real API refuses more
       r.ids.forEach(id => { const m = msgs[id];
@@ -121,7 +130,7 @@ CONFIG.searches = ['paypal', 'category:social'];
 out = []; analyze(); const report = out.join('\n');
 assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 2500, 'analyze changes nothing');
 assert(report.includes('=== category:promotions') && report.includes('=== paypal'), 'default searches plus the extra ones');
-assert(report.includes('=== category:primary -in:sent -from:(gmail.com OR'), 'companies in Primary are searched');
+assert(report.includes('=== Company senders: 0 found'), 'analyze ends with the sender census');
 assert.strictEqual(report.split('=== category:social').length, 2, 'a repeated search runs once');
 assert(report.includes('people at gmail.com 3') && !report.includes('mum@') && !report.includes('Private'), 'people only counted');
 // With no forwarding addresses or no filters, the real API may answer null instead of an empty list.
@@ -164,4 +173,25 @@ msgs.p1.labelIds.push('STARRED');
 CONFIG.operations = [{ name: 'Promos', query: 'promo', trash: true }, { name: 'PayPal', query: 'paypal', trash: true }];
 dryRun();
 assert.strictEqual(n(m => m.labelIds.includes(lab('Gmail Cleanup/To trash'))), 2499, 'starred and labeled messages never marked');
+// The sender census: every company once, grouped by main domain, in order of size; people,
+// promotions and providers outside the personal search never listed.
+[['noreply@inps.it', 'Comunicazione INPS'], ['noreply@inps.it', 'Estratto contributivo'], ['news@email.spotify.com', 'Your week'],
+  ['ikea-fattura@booking.email.ikea.it', 'Documento'], ['avvisi@agenziaentrate.gov.it', 'Avviso'], ['friend@web.de', 'Ciao'],
+  ['offers@shop.com', 'Sale']].forEach(([from, subject], i) => {
+  msgs['c' + i] = { labelIds: from.startsWith('offers') ? ['INBOX', 'CATEGORY_PROMOTIONS'] : ['INBOX'], kind: 'company', from: 'Co <' + from + '>', subject };
+});
+out = []; senders(); const census = out.join('\n');
+assert(census.includes('=== Company senders: 4 found'), 'four companies found');
+assert(out[out.findIndex(l => l.includes('=== Company senders')) + 1] === 'inps.it 2 (noreply)', 'biggest first, with the address');
+assert(!census.includes('Comunicazione') && !census.includes('Your week'), 'no subjects in the census');
+assert(census.includes('spotify.com 1 (news@email)') && census.includes('ikea.it 1 (ikea-fattura@booking.email)'), 'grouped by main domain');
+assert(census.includes('agenziaentrate.gov.it 1 (avvisi)'), 'gov.it keeps the office name');
+assert(!census.includes('web.de') && !census.includes('gmail') && !census.includes('shop.com'), 'people and promotions left out');
+assert(!/stops here|Time is up/.test(census), 'census complete');
+// Subjects in the samples: no numbers, no addresses, no owner's name (from the address and from the To line).
+msgs.b0 = { labelIds: ['INBOX'], kind: 'bill', from: 'Enel <noreply@enel.com>', to: '"Maria Rossi" <Owner@example.com>',
+  subject: 'Fattura 2024/118 per Maria Rossi (owner) help@enel.com' };
+msgs.b1 = { labelIds: ['INBOX'], kind: 'bill', from: 'Enel <noreply@enel.com>', to: 'owner@example.com <owner@example.com>', subject: 'Example 1' };
+out = []; printSample_(['b1', 'b0']);
+assert.strictEqual(out[1], 'Subjects: Example # | Fattura #/# per [name] [name] ([name]) [address]', 'subjects hide numbers and names');
 process.stdout.write('ALL CHECKS PASSED\n');
