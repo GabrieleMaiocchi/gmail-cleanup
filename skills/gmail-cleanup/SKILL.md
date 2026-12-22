@@ -61,7 +61,7 @@ In short: the script is not an AI but a fixed program anyone can read; it runs o
 
 | File | Purpose |
 |---|---|
-| `assets/Code.gs` | the script logic, never edited. The owner copies it from **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/main/skills/gmail-cleanup/assets/Code.gs** (opens as plain text: Ctrl+A, Ctrl+C). Paste it in the chat only if the link does not open |
+| `assets/Code.gs` | the script logic, never edited. The owner copies it from **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/v1.0.4/skills/gmail-cleanup/assets/Code.gs** (opens as plain text: Ctrl+A, Ctrl+C). Paste it in the chat only if the link does not open |
 | `assets/Config.gs` | configuration template. The assistant rewrites it **in full**, with a new `name`, every time |
 | `assets/appsscript.json` | manifest with only the required permissions. Handed over as is, except `timeZone`, which the assistant sets to the owner's IANA time zone (e.g. `Europe/Rome`) |
 | `references/installation.md` | step-by-step instructions for the owner, privacy included. Handed over to them, translated |
@@ -79,7 +79,7 @@ No special tools: it only needs to write text and read what the owner pastes.
 
 Every function that reads `CONFIG` prints `Mailbox: <address> | <configuration name> | program <version>` on the first line.
 
-**These instructions go with `program main`.** If the first line names another version, or none, the owner has a copy of `Code.gs` from another release: before going on, they copy it again from the link (installation step 2.2), paste it into `Code.gs`, save and run the same function again. A different version may work differently from what is written here.
+**These instructions go with `program v1.0.4`.** If the first line names another version, or none, the owner has a copy of `Code.gs` from another release: before going on, they copy it again from the link (installation step 2.2), paste it into `Code.gs`, save and run the same function again. A different version may work differently from what is written here.
 
 | Function | What it does |
 |---|---|
