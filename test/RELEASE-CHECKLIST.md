@@ -18,7 +18,7 @@ The automatic tests (`test/code.test.js`) check the logic against a fake Gmail. 
 ### Installation
 
 - [ ] The steps match the screen: every button name the chat gives is the one shown (in Italian too), in the same order.
-- [ ] The unverified-app page: the chat points to **Vai a Gmail Cleanup (non sicuro)**, not to the address or to **Avanzate**.
+- [ ] The unverified-app page: the chat points to **Vai a Gmail Cleanup (non sicuro)**, to **Avanzate** only if that link is not there, and never to the address.
 - [ ] Three installation messages, each a numbered list with copy buttons for links, names and files.
 
 ### Analysis (`analyze()`)
