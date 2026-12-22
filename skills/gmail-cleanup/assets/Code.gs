@@ -312,8 +312,7 @@ function checkSecurity_() {
   filters.forEach(function (f) {
     const c = f.criteria || {};
     const a = f.action || {};
-    const criteria = hidePeople_([c.from && 'from: ' + hideNames_(c.from), c.to && 'to: ' + hideNames_(c.to),
-      c.subject && 'subject: ' + privateSubject_(c.subject), c.query && 'query: ' + c.query].filter(Boolean).join(' | '));
+    const criteria = filterCriteria_(c);
     const actions = [
       (a.addLabelIds || []).map(function (id) { return '+' + (names[id] || id); }).join(' '),
       (a.removeLabelIds || []).map(function (id) { return '-' + (names[id] || id); }).join(' '),
@@ -440,17 +439,37 @@ function headers_(id) {
   return headersById[id];
 }
 
-// A person's address in a filter (from:mum@gmail.com) becomes [person at gmail.com]: people never reach
-// the chat. Company addresses stay, so a filter that hides a bank's mail can still be recognized.
-// Forwarding addresses are printed as they are: the owner must see where their mail goes.
-// hideNames_ also hides the words of a from/to value that are neither an address nor a domain:
-// "from: Mario Rossi" becomes "from: [name] [name]".
-function hideNames_(value) {
-  return value.replace(/[^\s(){}"]+/g, function (word) { return /^(OR|AND)$/.test(word) || word.indexOf('.') >= 0 ? word : '[name]'; });
+// What the filter report may show: search operators, company addresses and domains, and subjects as
+// the other reports print them (privateSubject_). A person's address becomes [person at gmail.com], any
+// other name [name], free search words [text]: people never reach the chat. Forwarding addresses are
+// printed elsewhere, as they are: the owner must see where their mail goes.
+function filterCriteria_(c) {
+  return [c.from && 'from: ' + hideSenders_(c.from), c.to && 'to: ' + hideSenders_(c.to),
+    c.subject && 'subject: ' + privateSubject_(c.subject), c.query && 'query: ' + hideQuery_(c.query)].filter(Boolean).join(' | ');
 }
-function hidePeople_(text) {
-  return text.replace(/[^\s()<>"',;:|]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi, function (all, domain) {
-    return PERSONAL.test(domain.toLowerCase()) ? '[person at ' + domain.toLowerCase() + ']' : all;
+
+// Every word of a from/to value: a company address or domain stays (bank.it, news@bank.it), anything
+// else is hidden. A domain must end in a country code or a common ending, so "mario.rossi" is a name.
+function hideSenders_(value) {
+  return value.replace(/[^\s(){}"]+/g, function (word) {
+    if (/^(OR|AND)$/.test(word)) return word;
+    const m = /^(-?)(?:[^@\s]+@)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/i.exec(word);
+    if (!m) return '[name]';
+    const domain = m[2].toLowerCase();
+    if (PERSONAL.test(domain)) return m[1] + '[person at ' + domain + ']';
+    return /\.([a-z]{2}|com|net|org|info|biz|eu|io|app)$/.test(domain) ? word : m[1] + '[name]';
+  });
+}
+
+// A filter's query: senders as above, subjects as privateSubject_, other operators (category:, label:,
+// older_than:, ...) as they are, free words and quoted phrases as [text].
+function hideQuery_(query) {
+  return query.replace(/(-?)(\w+):(\([^)]*\)|"[^"]*"|[^\s()]+)|"[^"]*"|[^\s()"]+/g, function (all, neg, op, value) {
+    if (op) {
+      if (/^(from|to|cc|bcc|deliveredto|list)$/i.test(op)) return neg + op + ':' + hideSenders_(value);
+      return /^subject$/i.test(op) ? neg + op + ':' + privateSubject_(value) : all;
+    }
+    return /^-?(OR|AND)$/.test(all) ? all : '[text]';
   });
 }
 
