@@ -117,7 +117,13 @@ createFilters_(); createFilters_();
 assert.strictEqual(filters.length, 4, 'one filter per operation with filter, not duplicated, none without');
 assert.deepStrictEqual(filters[2], { criteria: { query: 'promo' }, action: { addLabelIds: ['TRASH'] } }, 'filter with its own query');
 assert.deepStrictEqual(filters[3], { criteria: { query: 'q4' }, action: { addLabelIds: [lab('Bills')], removeLabelIds: ['INBOX'] } }, 'filter: true');
-filters.splice(2); CONFIG.operations = savedOps;
+filters.splice(2);
+// run() creates them even when CONFIG.filters is empty: the filters now live in the operations.
+const savedFilters = CONFIG.filters; CONFIG.filters = [];
+CONFIG.operations = [{ name: 'X', query: 'qx', label: 'Bills', filter: true }];
+dryRun(); run();
+assert(filters.some(f => f.criteria.query === 'qx'), 'run() creates the filters of the operations');
+filters.splice(2); CONFIG.filters = savedFilters; CONFIG.operations = savedOps;
 enableMaintenance_(); enableMaintenance_();
 assert.strictEqual(triggers.length, 1, 'one maintenance trigger');
 CONFIG.maintenance = [{ name: 'Promos', query: 'promo', trash: true }];
