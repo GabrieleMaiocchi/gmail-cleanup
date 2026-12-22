@@ -3,7 +3,7 @@
 // this file instead of Config.gs. Then run, in order, and compare with check():
 //
 //   1. seed()               22 messages land in the Inbox (10 shop, 5 bank, 3 family, 4 news)
-//   2. analyze()            first line "Mailbox: <address> | Live test", then "Before: ...",
+//   2. analyze()            first line "Mailbox: <address> | Live test | program main", then "Before: ...",
 //                           the default searches plus the three below, the security report. Changes nothing.
 //                           "from:bank.test" shows "alerts@bank.test 5"; "people at" lines show no address
 //      In the Run menu: only analyze, dryRun, run, undo, finish, disableMaintenance, maintenance,

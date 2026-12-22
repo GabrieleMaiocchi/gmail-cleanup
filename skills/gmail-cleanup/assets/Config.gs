@@ -20,7 +20,8 @@ const CONFIG = {
   name: 'Configuration 1 of 2: analysis',
 
   // Searches run by analyze(), on top of the default ones in Code.gs (promotions, updates, social,
-  // primary, companies in primary, unread, important, large, codes, invoices). They change nothing.
+  // primary, unread, important, large, codes, invoices), then the census of company senders.
+  // They change nothing.
   searches: [
     // 'from:(linkedin.com OR indeed.com)',
   ],
