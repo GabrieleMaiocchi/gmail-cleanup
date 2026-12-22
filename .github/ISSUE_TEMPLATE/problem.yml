@@ -1,0 +1,80 @@
+# The "Report a problem" form: every problem found while using the skill, with the step, the AI
+# and the program version, so the fix can be traced back to it. The resolution is written when
+# the issue is closed.
+name: Report a problem / Segnala un problema
+description: Something went wrong or was unclear while cleaning a mailbox with the skill.
+title: "[Problem] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste addresses, names, subjects of personal mail, passwords or codes.** Replace them with `[address]`, `[name]`, `[code]`.
+        **Non incollare mai indirizzi, nomi, oggetti di posta personale, password o codici.** Sostituiscili con `[address]`, `[name]`, `[code]`.
+  - type: dropdown
+    id: step
+    attributes:
+      label: Step / Passo
+      options:
+        - "1. Questions / Domande"
+        - "2. Installation / Installazione"
+        - "3. Analysis / Analisi"
+        - "4. Cleanup / Pulizia"
+        - "5. Wrap-up / Chiusura"
+        - "Monthly maintenance / Manutenzione mensile"
+        - "Other / Altro"
+    validations:
+      required: true
+  - type: dropdown
+    id: ai
+    attributes:
+      label: AI used / AI usata
+      options: [Claude, ChatGPT, Gemini, Copilot, Mistral, "Other / Altro"]
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: How the skill was loaded / Come è stata caricata la skill
+      options:
+        - "gmail-cleanup-all-in-one.md (file in the chat / file nella chat)"
+        - "gmail-cleanup.zip (claude.ai skill)"
+        - "Claude Code plugin, or another agent from GitHub"
+        - "Other / Altro"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Program version / Versione del programma
+      description: "The end of the first line of the result: \"program v1.0.4\". / La fine della prima riga del risultato."
+      placeholder: program v1.0.4
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / Cosa è successo
+      description: "What you did, what you saw, what the assistant said. / Cosa hai fatto, cosa hai visto, cosa ha detto l'assistente."
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message / Messaggio di errore
+      description: "Copied as it is, if there was one. / Copiato così com'è, se c'era."
+      render: text
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened / Cosa doveva succedere
+  - type: textarea
+    id: resolution
+    attributes:
+      label: How it was solved / Come è stato risolto
+      description: "If you got past it, how. Otherwise leave it empty: it is written when the issue is closed. / Se l'hai superato, come. Altrimenti lascia vuoto: si scrive alla chiusura."
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: "I removed addresses, names and codes from what I pasted. / Ho tolto indirizzi, nomi e codici da ciò che ho incollato."
+          required: true
