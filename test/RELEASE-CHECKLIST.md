@@ -33,6 +33,8 @@ The automatic tests (`test/code.test.js`) check the logic against a fake Gmail. 
 
 ### Cleanup (`dryRun()`, `run()`)
 
+- [ ] Config.gs for the cleanup writes each rule once (`filter: true`), and `maintenance` is not empty.
+- [ ] One dry run, or a second one only for a real error, said in one line. The chat never asks again about what the plan approved (old promotions, codes, shipping notices, old job alerts).
 - [ ] Dry run: no "LIMIT REACHED"; nothing from health, public offices, banks, insurance, tickets, people or starred mail is marked to trash (Gmail: label Gmail Cleanup/To trash).
 - [ ] Summary table before the confirmation, with the "Arrives in" column.
 - [ ] `run()`: "Left in the Inbox without a label" holds only people and the few the plan left on purpose.
@@ -41,5 +43,6 @@ The automatic tests (`test/code.test.js`) check the logic against a fake Gmail. 
 
 ### Overall
 
+- [ ] If the chat filled up or went on from a summary: the new chat asked for the instructions file and the state notes before going on.
 - [ ] Note the total time, the number of messages sent to the chat, and whether the free plan's limit was hit.
 - [ ] The chat never asked for a password or a code, and never asked for something it had already been given.

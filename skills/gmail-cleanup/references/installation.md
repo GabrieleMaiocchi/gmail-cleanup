@@ -96,9 +96,11 @@ After **run**, before **finish**:
 
 ## Coming back later
 
+Also when the chat says it is full, or the app goes on in a new chat from a summary.
+
 1. If you used a private window, open a new one.
 2. Open **script.google.com** (sign in with the cleaned address if asked) → **Gmail Cleanup**.
-3. In the chat, say you are back: the assistant reminds you where you stopped.
+3. In a new chat, attach the instructions again (the same file you started with, if you attached one) and the notes the assistant gave you on where you are. Say you are back: the assistant reminds you where you stopped.
 
 ## If Google Photos takes the space
 
@@ -126,6 +128,7 @@ Copy the message you see into the chat (or send a screenshot). The most common (
 | "Authorization required" again | Run again and tick all the boxes. |
 | "Blocked by your administrator" | Work or school account that blocks scripts: it cannot be cleaned this way. |
 | "Time is up" | Normal with big mailboxes: run the same function again. |
+| "Quota exceeded" or "Rate Limit Exceeded" | Too many requests in a minute: the program already waited a minute. Wait another one and run the same function again. |
 | "Service invoked too many times" | Google's daily limit: try again tomorrow. |
 | "Server error" | Wait a minute and try again. |
 

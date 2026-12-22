@@ -63,7 +63,7 @@ Deleted even if labeled: these operations have `evenIfLabeled: true`. Only starr
 | Type | Query |
 |---|---|
 | Codes and OTPs | `subject:("verification code" OR "security code" OR "sign-in code" OR "login code" OR OTP OR "one-time") older_than:7d` |
-| Shipping and delivery | `(subject:(shipped OR shipment OR "out for delivery" OR delivered OR tracking OR parcel) OR from:(<couriers and parcel lockers found in the mailbox>)) older_than:1m -label:invoices -subject:(invoice OR receipt OR "credit note")` |
+| Shipping and delivery | `(subject:(shipped OR shipment OR "out for delivery" OR delivered OR tracking OR parcel) OR from:(<couriers and parcel lockers found in the mailbox>)) older_than:1m -category:promotions -label:invoices -subject:(invoice OR receipt OR "credit note")`: adverts that offer "free shipping" are left to the promotions rules |
 | File transfers | `from:(wetransfer.com OR <other file transfer services found>) older_than:1m`: their links expire after a few days |
 | Sign-in alerts | `subject:("new sign-in" OR "security alert" OR "new login" OR "new device") older_than:3m` |
 | Invitations to past events | `filename:invite.ics older_than:1m` |
@@ -108,7 +108,7 @@ Add the owner's language keywords to the English ones (`subject:(invoice OR rece
 | Interviews | colloquio, intervista | |
 | Bookings | biglietto, prenotazione, conferma, imbarco, itinerario, rimborso, cancellazione, annullamento | |
 | Codes | "codice di verifica", "codice di accesso", "codice di sicurezza" | never `codice` alone: it matches "codice fiscale" and "codice prenotazione" |
-| Shipping | spedito, spedizione, "in consegna", consegnato, pacco | |
+| Shipping | spedito, spedizione, "in consegna", consegnato, pacco, tracciamento | "spedizione gratuita" in adverts: the shipping query already leaves out `category:promotions` |
 | Sign-in alerts | "nuovo accesso", "avviso di sicurezza", "accesso effettuato" | |
 | Social security alerts | sicurezza, accesso, codice | |
 | Personal mail domains | libero.it, alice.it, tim.it, virgilio.it, hotmail.it, outlook.it, yahoo.it | |
