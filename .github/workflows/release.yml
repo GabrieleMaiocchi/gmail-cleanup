@@ -27,6 +27,13 @@ jobs:
       # A release build must stamp every link and Code.gs, or it fails: tried here on every push.
       - run: VERSION=v0.0.0 bash build.sh
       - run: bash build.sh
+      # The files as a release would hand them over, to rehearse on the demo mailbox before releasing
+      # (test/RELEASE-CHECKLIST.md): Actions → this run → Artifacts.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gmail-cleanup
+          path: dist/
+          retention-days: 30
       - if: github.event_name == 'workflow_dispatch'
         # Takes the last release's number and raises it. The release is a commit of its own, outside
         # main, with the version written into Code.gs and into the links of the instructions: its tag
