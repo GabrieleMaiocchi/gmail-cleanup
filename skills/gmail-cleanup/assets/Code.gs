@@ -312,8 +312,8 @@ function checkSecurity_() {
   filters.forEach(function (f) {
     const c = f.criteria || {};
     const a = f.action || {};
-    const criteria = hidePeople_([c.from && 'from: ' + c.from, c.to && 'to: ' + c.to, c.subject && 'subject: ' + c.subject, c.query && 'query: ' + c.query]
-      .filter(Boolean).join(' | '));
+    const criteria = hidePeople_([c.from && 'from: ' + hideNames_(c.from), c.to && 'to: ' + hideNames_(c.to),
+      c.subject && 'subject: ' + privateSubject_(c.subject), c.query && 'query: ' + c.query].filter(Boolean).join(' | '));
     const actions = [
       (a.addLabelIds || []).map(function (id) { return '+' + (names[id] || id); }).join(' '),
       (a.removeLabelIds || []).map(function (id) { return '-' + (names[id] || id); }).join(' '),
@@ -443,6 +443,11 @@ function headers_(id) {
 // A person's address in a filter (from:mum@gmail.com) becomes [person at gmail.com]: people never reach
 // the chat. Company addresses stay, so a filter that hides a bank's mail can still be recognized.
 // Forwarding addresses are printed as they are: the owner must see where their mail goes.
+// hideNames_ also hides the words of a from/to value that are neither an address nor a domain:
+// "from: Mario Rossi" becomes "from: [name] [name]".
+function hideNames_(value) {
+  return value.replace(/[^\s(){}"]+/g, function (word) { return /^(OR|AND)$/.test(word) || word.indexOf('.') >= 0 ? word : '[name]'; });
+}
 function hidePeople_(text) {
   return text.replace(/[^\s()<>"',;:|]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi, function (all, domain) {
     return PERSONAL.test(domain.toLowerCase()) ? '[person at ' + domain.toLowerCase() + ']' : all;
