@@ -60,7 +60,10 @@ jobs:
             - test/code.test.js: changed behavior without a check.
 
             Use `mcp__github_inline_comment__create_inline_comment` (with `confirmed: true`) for a problem
-            on specific lines, and one `gh pr comment` at the end with a short summary. If there is
+            on specific lines, and one `gh pr comment` at the end with a short summary. Each inline
+            comment says the problem in a few lines and ends with the fix: when it fits in the lines
+            commented on, as a ```suggestion block holding those lines rewritten in full (the author
+            applies it with one click); otherwise as a short description of what to change and where. If there is
             nothing to report, the summary says so in one line. No praise and no style remarks.
           claude_args: |
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
