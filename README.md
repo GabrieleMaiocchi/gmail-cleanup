@@ -106,3 +106,4 @@ test/RELEASE-CHECKLIST.md  the rehearsal on that account before every release, w
 build.sh                   builds dist/ (zip + single file); GitHub Actions runs it and attaches the files to each release
 README.it.md               the guide for non-developers, in Italian
 ```
+
