@@ -1,6 +1,7 @@
 # On every push and pull request: run the tests and check that the build works.
 # Run by hand (Actions → Test and release → Run workflow): also create the next release with the built files.
-# When a release is published from the Releases page: also attach the built files to it.
+# Releases are made only this way, not from the Releases page: only here does the release get its own
+# copy of Code.gs, with its version, for its files to link to.
 name: Test and release
 
 on:
@@ -13,8 +14,6 @@ on:
         type: choice
         options: [patch, minor, major]
         default: patch
-  release:
-    types: [published]
 
 permissions:
   contents: write # needed to create the release and upload files to it
@@ -25,11 +24,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node test/code.test.js
+      # A release build must stamp every link and Code.gs, or it fails: tried here on every push.
+      - run: VERSION=v0.0.0 bash build.sh
       - run: bash build.sh
       - if: github.event_name == 'workflow_dispatch'
-        # Takes the last release's number, raises it and creates the release with the built files attached.
-        # Nothing is committed: main is protected, and plugin.json has no version on purpose, so
-        # Claude Code treats every commit on main as an update.
+        # Takes the last release's number and raises it. The release is a commit of its own, outside
+        # main, with the version written into Code.gs and into the links of the instructions: its tag
+        # is what the release files link to, so every AI hands over the program its instructions were
+        # written for, and the program says which version it is. main is not touched (it is protected),
+        # and plugin.json has no version on purpose, so Claude Code treats every commit on main as an update.
         # A release made with github.token does not start this workflow again, so files are attached here.
         run: |
           [[ "$GITHUB_REF_NAME" == main ]] || { echo "::error::\"Use workflow from\" was $GITHUB_REF_NAME: choose main there. That menu picks the branch to release, not the version: the version comes from the \"bump\" choice below it."; exit 1; }
@@ -40,14 +43,16 @@ jobs:
             minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
             *) PATCH=$((PATCH + 1)) ;;
           esac
-          NEW="$MAJOR.$MINOR.$PATCH"
-          echo "Last release: ${LAST:-none}. New release: v$NEW"
-          gh release create "v$NEW" dist/* --target "$GITHUB_SHA" --title "v$NEW" --generate-notes
+          export VERSION="v$MAJOR.$MINOR.$PATCH"
+          echo "Last release: ${LAST:-none}. New release: $VERSION"
+          bash build.sh stamp
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Release $VERSION"
+          git tag "$VERSION"
+          git push origin "$VERSION"
+          bash build.sh
+          gh release create "$VERSION" dist/* --verify-tag --title "$VERSION" --generate-notes
         env:
           BUMP: ${{ inputs.bump }}
-          GH_TOKEN: ${{ github.token }}
-      - if: github.event_name == 'release'
-        # --clobber replaces files with the same name, so a release can be rebuilt
-        run: gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber
-        env:
           GH_TOKEN: ${{ github.token }}

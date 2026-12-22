@@ -54,7 +54,7 @@ The new project already has a file called **Code.gs**. Its name follows the lang
 4. The page "Google hasn't verified this app" appears: it is normal, the script is yours (the developer it names is your own address). Click **Go to Gmail Cleanup (unsafe)**. If you do not see that link, click **Advanced** first.
 5. Tick all the boxes (or **Select all**) and click **Allow**. You are back in the script and it starts by itself.
 6. Wait for "Execution completed" in the log at the bottom.
-7. The first line says **Mailbox:**, an address and the name of the configuration. If the address is not the right one, stop and tell the assistant.
+7. The first line says **Mailbox:**, an address, the name of the configuration and the program version. If the address is not the right one, stop and tell the assistant.
 8. Send the result to the assistant: click inside the log, **Ctrl+A**, **Ctrl+C**, then **Ctrl+V** in the chat. If Ctrl+A selects the whole page, select the log with the mouse ("Send the result to the assistant", section 4).
 
 About the permissions: Google says the script could "send emails". That is just how Google names the permission needed to trash mail: no narrower one exists. The script never sends anything (see "Privacy and security", point 3).
@@ -117,6 +117,7 @@ Copy the message you see into the chat (or send a screenshot). The most common:
 | "SyntaxError" | A file was pasted only in part: paste it again and save. |
 | "Cannot read properties of null" | Code.gs is an older copy: copy it again from its link (step 2.2), paste it into Code.gs and save. |
 | "Identifier 'CONFIG' has already been declared" | The configuration was pasted into Code.gs: paste Code.gs again, then the configuration into Config.gs. |
+| The assistant says the program version is different | Copy Code.gs again from its link (step 2.2), paste it into Code.gs, save and run again. |
 | The first line shows another configuration's name | The new configuration was not saved: paste it again into Config.gs and press Ctrl+S. |
 | "Script function not found" | Save (Ctrl+S) and choose the function again. |
 | "The instructions changed since the last dry run" | Normal after a new configuration: run **dryRun** first, then **run**. |
