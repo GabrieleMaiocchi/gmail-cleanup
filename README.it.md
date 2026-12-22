@@ -27,7 +27,7 @@ Pulisci la tua Gmail con l'aiuto di una chat di intelligenza artificiale: vecchi
 - Non viene cancellato nulla finché non dici di sì.
 - La posta cancellata resta nel cestino di Gmail per 30 giorni, quindi puoi recuperarla.
 - La posta con la stella non viene mai cancellata. Prima di iniziare, metti la stella a ciò che vuoi tenere.
-- La tua posta resta nel tuo account. La chat vede solo ciò che incolli: nomi delle aziende e oggetti dei loro messaggi, mai il testo della tua posta. La posta di persone private viene solo contata.
+- La tua posta resta nel tuo account. La chat vede solo ciò che incolli: nomi delle aziende e alcuni oggetti dei loro messaggi, senza numeri e senza il nome del titolare, mai il testo della tua posta. La posta di persone private viene solo contata.
 - Non scrivere mai password o codici nella chat. Non le servono mai.
 
 ## Se qualcosa va storto
@@ -37,3 +37,4 @@ Pulisci la tua Gmail con l'aiuto di una chat di intelligenza artificiale: vecchi
 - **Vedi un errore o non sai cosa fare:** copia il messaggio nella chat, oppure manda uno screenshot.
 - **Gmail di lavoro o di scuola:** l'amministratore può bloccare il programma. In quel caso non si può usare.
 - **Vuoi togliere tutto:** chiedilo alla chat, ti dice come fare.
+- **Qualcosa non ha funzionato, o un passo non era chiaro:** faccelo sapere con [Segnala un problema](https://github.com/GabrieleMaiocchi/gmail-cleanup/issues/new?template=problem.yml), senza indirizzi, nomi o codici.

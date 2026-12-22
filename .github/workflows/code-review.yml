@@ -1,0 +1,66 @@
+# Code review by Claude on every pull request, and again on every new push to it.
+# It comments on the pull request (inline for specific lines, plus one summary); it never
+# approves, changes code or merges. It is not a required check: merging does not wait for it.
+#
+# Needs, once: the Claude GitHub app installed on this repository (github.com/apps/claude) and
+# the secret CLAUDE_CODE_OAUTH_TOKEN (Settings → Secrets and variables → Actions), made with
+# "claude setup-token" on a Claude Pro or Max account. Without the secret it skips, without failing.
+name: Code review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+# A new push replaces the review still running on the old one.
+concurrency:
+  group: code-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - id: token
+        run: |
+          if [[ -n "$TOKEN" ]]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::No CLAUDE_CODE_OAUTH_TOKEN secret: review skipped. See the top of .github/workflows/code-review.yml."; fi
+        env:
+          TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      - if: steps.token.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - if: steps.token.outputs.ok == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request. The branch is checked out in the current directory; see the
+            change with `gh pr diff`. Report only real problems, most serious first:
+
+            - Bugs in skills/gmail-cleanup/assets/Code.gs (Google Apps Script, Gmail advanced service):
+              wrong searches, mail trashed that should be kept (starred, labeled, people), null API
+              answers, the 6-minute limit, more than 1000 ids per batchModify.
+            - Privacy: nothing about private people (addresses, names, subjects) may reach the log the
+              owner pastes into a chat; company subjects must keep numbers and the owner's name hidden.
+            - Safety: the script must never send mail, connect to the internet or delete for good, and
+              appsscript.json must keep only its three scopes.
+            - Instructions out of step with the code: SKILL.md, references/*.md and README must name the
+              functions, log lines and options Code.gs really has.
+            - Instructions for the owner (a non-technical person): steps that are missing, ambiguous or
+              in the wrong order, and Google button names that do not match the ones Google shows.
+            - test/code.test.js: changed behavior without a check.
+
+            Use `mcp__github_inline_comment__create_inline_comment` (with `confirmed: true`) for a problem
+            on specific lines, and one `gh pr comment` at the end with a short summary. If there is
+            nothing to report, the summary says so in one line. No praise and no style remarks.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
