@@ -39,6 +39,7 @@ Developers and AI tool users: go to [Install as a skill](#install-as-a-skill).
 - **You see an error or don't know what to do:** copy the message into the chat, or send a screenshot.
 - **Work or school Gmail:** your administrator may block the program. In that case it cannot be used.
 - **You want to remove everything:** ask the chat, and it tells you how.
+- **Something did not work, or a step was unclear:** tell us with [Report a problem](https://github.com/GabrieleMaiocchi/gmail-cleanup/issues/new?template=problem.yml), without addresses, names or codes.
 
 ## How it works
 
@@ -102,6 +103,7 @@ skills/gmail-cleanup/      the skill
 test/code.test.js          runs the script against a fake Gmail: node test/code.test.js
 test/live-test.gs          step-by-step test on a real throwaway Gmail account
 test/demo-mailbox.gs       fills a throwaway Gmail account with 1000 realistic messages, to rehearse the whole skill
+.github/                   tests and releases, Claude code review on pull requests, the Report a problem form
 build.sh                   builds dist/ (zip + single file); GitHub Actions runs it and attaches the files to each release
 README.it.md               the guide for non-developers, in Italian
 ```

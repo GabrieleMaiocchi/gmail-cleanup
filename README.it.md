@@ -37,3 +37,4 @@ Pulisci la tua Gmail con l'aiuto di una chat di intelligenza artificiale: vecchi
 - **Vedi un errore o non sai cosa fare:** copia il messaggio nella chat, oppure manda uno screenshot.
 - **Gmail di lavoro o di scuola:** l'amministratore può bloccare il programma. In quel caso non si può usare.
 - **Vuoi togliere tutto:** chiedilo alla chat, ti dice come fare.
+- **Qualcosa non ha funzionato, o un passo non era chiaro:** faccelo sapere con [Segnala un problema](https://github.com/GabrieleMaiocchi/gmail-cleanup/issues/new?template=problem.yml), senza indirizzi, nomi o codici.
