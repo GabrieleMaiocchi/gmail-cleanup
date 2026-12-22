@@ -50,7 +50,7 @@ global.Gmail = { Users: {
       return { messages: ids.slice(start, end).map(id => ({ id })), nextPageToken: end < ids.length ? String(end) : undefined, resultSizeEstimate: ids.length };
     },
     insert(r) { inserted.push(r); },
-    get: (_, id) => ({ payload: { headers: [{ name: 'From', value: msgs[id].from }, { name: 'Subject', value: msgs[id].subject }] } }),
+    get: (_, id) => ({ payload: { headers: [{ name: 'From', value: msgs[id].from }, { name: 'To', value: msgs[id].to || '' }, { name: 'Subject', value: msgs[id].subject }] } }),
     batchModify(r) {
       assert(r.ids.length <= 1000); // the real API refuses more
       r.ids.forEach(id => { const m = msgs[id];
@@ -182,9 +182,16 @@ assert.strictEqual(n(m => m.labelIds.includes(lab('Gmail Cleanup/To trash'))), 2
 });
 out = []; senders(); const census = out.join('\n');
 assert(census.includes('=== Company senders: 4 found'), 'four companies found');
-assert(out[out.findIndex(l => l.includes('=== Company senders')) + 1] === 'inps.it 2 (noreply) "Comunicazione INPS"', 'biggest first, with the address and a subject');
+assert(out[out.findIndex(l => l.includes('=== Company senders')) + 1] === 'inps.it 2 (noreply)', 'biggest first, with the address');
+assert(!census.includes('Comunicazione') && !census.includes('Your week'), 'no subjects in the census');
 assert(census.includes('spotify.com 1 (news@email)') && census.includes('ikea.it 1 (ikea-fattura@booking.email)'), 'grouped by main domain');
 assert(census.includes('agenziaentrate.gov.it 1 (avvisi)'), 'gov.it keeps the office name');
 assert(!census.includes('web.de') && !census.includes('gmail') && !census.includes('shop.com'), 'people and promotions left out');
 assert(!/stops here|Time is up/.test(census), 'census complete');
+// Subjects in the samples: no numbers, no addresses, no owner's name (from the address and from the To line).
+msgs.b0 = { labelIds: ['INBOX'], kind: 'bill', from: 'Enel <noreply@enel.com>', to: '"Maria Rossi" <Owner@example.com>',
+  subject: 'Fattura 2024/118 per Maria Rossi (owner) help@enel.com' };
+msgs.b1 = { labelIds: ['INBOX'], kind: 'bill', from: 'Enel <noreply@enel.com>', to: 'owner@example.com <owner@example.com>', subject: 'Example 1' };
+out = []; printSample_(['b1', 'b0']);
+assert.strictEqual(out[1], 'Subjects: Example # | Fattura #/# per [name] [name] ([name]) [address]', 'subjects hide numbers and names');
 process.stdout.write('ALL CHECKS PASSED\n');

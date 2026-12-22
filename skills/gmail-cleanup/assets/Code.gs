@@ -219,7 +219,7 @@ const CENSUS_QUERY = '-in:sent -in:chats -in:drafts -category:promotions -catego
 const MAX_QUERY = 6000; // characters; past it, the census stops and says so
 
 function printSenders_() {
-  const found = {}; // main domain -> { users: { 'noreply@email': 3 }, subject, domains: { 'email.spotify.com': true } }
+  const found = {}; // main domain -> { users: { 'noreply@email': 3 }, domains: { 'email.spotify.com': true } }
   // Every full domain seen, people's included: all of them are excluded from the next search, or
   // they would come back every round. Full domains, because from:<domain> surely matches them.
   const seen = {};
@@ -242,7 +242,7 @@ function printSenders_() {
       if (!seen[domain]) { seen[domain] = true; fresh++; }
       const main = mainDomain_(domain);
       if (PERSONAL.test(main)) continue; // people are never listed
-      const entry = found[main] = found[main] || { users: {}, subject: headers.subject || '', domains: {} };
+      const entry = found[main] = found[main] || { users: {}, domains: {} };
       entry.domains[domain] = true;
       const user = address.slice(0, at) + (domain === main ? '' : '@' + domain.slice(0, -main.length - 1));
       entry.users[user] = (entry.users[user] || 0) + 1;
@@ -260,11 +260,11 @@ function printSenders_() {
   });
   const mains = Object.keys(found).sort(function (a, b) { return counts[b] - counts[a]; });
   console.log('\n=== Company senders: ' + mains.length + ' found (promotions, social networks and people left out)');
+  // Only addresses and domains: a subject from a hospital or a bank can say too much.
   mains.forEach(function (main) {
     const users = found[main].users;
     const names = Object.keys(users).sort(function (a, b) { return users[b] - users[a]; }).slice(0, 3);
-    const subject = found[main].subject.length > 40 ? found[main].subject.slice(0, 39) + '…' : found[main].subject;
-    console.log(main + ' ' + (counts[main] || '?') + ' (' + names.join(', ') + ')' + (subject ? ' "' + subject + '"' : ''));
+    console.log(main + ' ' + (counts[main] || '?') + ' (' + names.join(', ') + ')');
   });
   if (end) console.log(end);
 }
@@ -421,11 +421,11 @@ function modifyMessages_(ids, add, remove) {
   }
 }
 
-// From and Subject of a message (never its text), read once even when several searches find it.
+// From, To and Subject of a message (never its text), read once even when several searches find it.
 const headersById = {};
 function headers_(id) {
   if (!headersById[id]) {
-    const m = Gmail.Users.Messages.get('me', id, { format: 'metadata', metadataHeaders: ['From', 'Subject'] });
+    const m = Gmail.Users.Messages.get('me', id, { format: 'metadata', metadataHeaders: ['From', 'To', 'Subject'] });
     const headers = {};
     ((m.payload || {}).headers || []).forEach(function (h) { headers[h.name.toLowerCase()] = h.value; });
     headersById[id] = headers;
@@ -436,6 +436,7 @@ function headers_(id) {
 // Prints the senders grouped by domain and a few subjects, in two lines, so the log is short to paste:
 //   Senders (150 examined): amazon.it 31 (store-news 20, auto-confirm 11) · news@zalando.it 18 · people at gmail.com 4
 // People (personal mail providers) are only counted: their addresses and subjects are not printed.
+// Company subjects are printed without numbers and without the owner's name (privateSubject_).
 function printSample_(ids) {
   const domains = {};
   const subjects = [];
@@ -443,6 +444,7 @@ function printSample_(ids) {
   for (const id of ids) {
     if (timeIsUp_()) break;
     const headers = headers_(id);
+    learnOwnerName_(headers.to);
     const from = headers.from || '?';
     // "Name <address>" -> address
     const address = (/<([^>]+)>/.exec(from) || [null, from])[1].trim().toLowerCase();
@@ -456,8 +458,7 @@ function printSample_(ids) {
       const user = address.slice(0, at);
       d.users[user] = (d.users[user] || 0) + 1;
       const subject = headers.subject || '(no subject)';
-      const short = subject.length > 50 ? subject.slice(0, 49) + '…' : subject;
-      if (subjects.length < 5 && subjects.indexOf(short) < 0) subjects.push(short);
+      if (subjects.length < 5 && subjects.indexOf(subject) < 0) subjects.push(subject);
     }
     examined++;
   }
@@ -475,7 +476,44 @@ function printSample_(ids) {
       (names.length > 3 ? ', +' + (names.length - 3) : '') + ')';
   });
   console.log('Senders (' + examined + ' examined): ' + list.join(' · ') + (keys.length > 15 ? ' · +' + (keys.length - 15) + ' more' : ''));
-  if (subjects.length) console.log('Subjects: ' + subjects.join(' | '));
+  // Cleaned only now, when every message examined has taught the owner's name.
+  const shown = subjects.map(function (s) {
+    const clean = privateSubject_(s);
+    return clean.length > 50 ? clean.slice(0, 49) + '…' : clean;
+  }).filter(function (s, i, all) { return all.indexOf(s) === i; });
+  if (shown.length) console.log('Subjects: ' + shown.join(' | '));
+}
+
+// A subject as the reports print it: numbers become #, addresses [address] and the owner's name [name].
+// Amounts, invoice and case numbers, codes and who a message is about stay in the mailbox:
+// "Fattura 2024/118 per Maria Rossi" -> "Fattura #/# per [name] [name]". The genre is still clear.
+function privateSubject_(subject) {
+  let s = subject.replace(/\S+@\S+/g, '[address]').replace(/\d+/g, '#');
+  Object.keys(owner_().words).forEach(function (word) {
+    s = s.replace(new RegExp('(^|[^\\p{L}])' + word + '(?![\\p{L}])', 'giu'), '$1[name]');
+  });
+  return s;
+}
+
+// The words of the owner's name: from their address (maria.rossi@gmail.com -> maria, rossi) and from
+// the name senders write next to it ("Maria Rossi <...>"), learned from the messages examined.
+let owner = null; // { address, words: { maria: true } }, read once
+function owner_() {
+  if (!owner) {
+    owner = { address: Gmail.Users.getProfile('me').emailAddress.toLowerCase(), words: {} };
+    nameWords_(owner.address.split('@')[0]);
+  }
+  return owner;
+}
+function learnOwnerName_(to) {
+  (to || '').split(',').forEach(function (recipient) {
+    const parts = /^\s*"?([^"<]*)"?\s*<([^>]+)>/.exec(recipient);
+    // A name that is an address ("maria@gmail.com <maria@gmail.com>") teaches nothing new.
+    if (parts && parts[1].indexOf('@') < 0 && parts[2].trim().toLowerCase() === owner_().address) nameWords_(parts[1]);
+  });
+}
+function nameWords_(text) {
+  text.toLowerCase().split(/[^\p{L}]+/u).forEach(function (w) { if (w.length >= 3) owner_().words[w] = true; });
 }
 
 // The mailbox's labels, read once and reused. Set to null whenever labels are removed.

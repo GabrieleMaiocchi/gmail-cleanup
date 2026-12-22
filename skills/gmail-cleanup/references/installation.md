@@ -14,7 +14,7 @@
 2. **It runs only inside your Google account**, on Google's servers. Nobody, not even the person who wrote it, receives your mail.
 3. **It cannot send anything outside.** It has no permission to connect to the internet and no command that sends mail. To check: open **Code.gs**, press Ctrl+F and search for `.send(` and `UrlFetchApp`. Nothing is found.
 4. **It cannot delete anything for good.** What it deletes goes to the Gmail trash and stays there for 30 days.
-5. **What the assistant sees:** only what you paste in the chat, that is the results of the script: the addresses and subjects of companies, never the text of your messages. Mail from people (gmail.com, outlook, icloud, ...) is only counted, without addresses or subjects. If you connected Gmail to the assistant (a "connector"), the assistant can also read your mail directly: you decide, and you can disconnect it at any time.
+5. **What the assistant sees:** only what you paste in the chat, that is the results of the script: the addresses of companies and a few subjects of their messages, with numbers and your name hidden (an invoice number or an amount never reaches the chat), never the text of your messages. Mail from people (gmail.com, outlook, icloud, ...) is only counted, without addresses or subjects. If you connected Gmail to the assistant (a "connector"), the assistant can also read your mail directly: you decide, and you can disconnect it at any time.
 6. **"Google hasn't verified this app"** appears because the script is a private copy you create yourself, not an app published for the public. To remove it at any time: **myaccount.google.com/connections** → "Gmail Cleanup" → remove access.
 
 ## 0. Before you start
