@@ -16,10 +16,14 @@ These are templates: fill the `<...>` placeholders with the person's senders (se
 |---|---|
 | Family | `from:(<all the addresses given by the owner>)` |
 | Finance | `from:(paypal.com OR <the person's banks, payment apps and insurers, with all their domains>) -from:(<newsletter addresses of those same senders>) -category:promotions` |
-| Invoices | `subject:(invoice OR receipt OR "credit note") -subject:(baggage) -from:(<business.amazon.* domains>)` |
+| Invoices | `(subject:(invoice OR receipt OR "credit note") OR from:(invoice OR billing)) -subject:(baggage) -from:(<business.amazon.* domains>)` |
 | Shopping | `from:(<amazon.* and ebay.* domains> OR <other online shops>) -from:(<business.amazon.* domains>) -category:promotions` |
 | Travel | `from:(<transport companies, accommodation and rentals used by the person>) -category:promotions` |
+| Health | `from:(<hospitals, clinics, labs, doctors and the regional health service the person uses, with all their domains>) -category:promotions` |
+| Public offices | `from:(<pensions and social security, tax office, region, town hall, other public bodies, with their full domains>) -category:promotions` |
 | Accounts and services | `from:(accounts.google.com OR <online accounts, subscriptions, phone, internet and energy providers the person uses, with all their domains>) -category:promotions` |
+
+Invoices also looks for the word in the sender's address, because some companies send invoices from `invoice@...` or `shop-fattura@...` with a subject that does not say so. Check it with search first, as for every query.
 
 The Invoices exclusions remove the most frequent false positives: baggage notices are not payment receipts, and Amazon Business sends advertising that talks about invoices.
 
@@ -59,7 +63,8 @@ Deleted even if labeled: these operations have `evenIfLabeled: true`. Only starr
 | Type | Query |
 |---|---|
 | Codes and OTPs | `subject:("verification code" OR "security code" OR "sign-in code" OR "login code" OR OTP OR "one-time") older_than:7d` |
-| Shipping and delivery | `subject:(shipped OR shipment OR "out for delivery" OR delivered OR tracking) older_than:1m -label:invoices -subject:(invoice OR receipt OR "credit note")` |
+| Shipping and delivery | `(subject:(shipped OR shipment OR "out for delivery" OR delivered OR tracking OR parcel) OR from:(<couriers and parcel lockers found in the mailbox>)) older_than:1m -label:invoices -subject:(invoice OR receipt OR "credit note")` |
+| File transfers | `from:(wetransfer.com OR <other file transfer services found>) older_than:1m`: their links expire after a few days |
 | Sign-in alerts | `subject:("new sign-in" OR "security alert" OR "new login" OR "new device") older_than:3m` |
 | Invitations to past events | `filename:invite.ics older_than:1m` |
 | Forgotten drafts | `in:drafts older_than:6m` (review only, never trashed by the script) |
@@ -98,12 +103,12 @@ Add the owner's language keywords to the English ones (`subject:(invoice OR rece
 
 | Use | Italian keywords | Known false positives |
 |---|---|---|
-| Invoices | fattura, fatture, ricevuta, "nota di credito" | `"prenotazione ricevuta"` and `"candidatura ricevuta"` (ricevuta also means "received"), bagaglio: exclude them with `-subject:(...)` |
+| Invoices | fattura, fatture, ricevuta, "nota di credito" (fattura, fatturazione also in `from:`) | `"prenotazione ricevuta"` and `"candidatura ricevuta"` (ricevuta also means "received"), bagaglio: exclude them with `-subject:(...)` |
 | Applications | candidatura, "percorso di selezione" | job alerts titled "candidatura spontanea": exclude `-subject:candidatura` from Job alerts |
 | Interviews | colloquio, intervista | |
 | Bookings | biglietto, prenotazione, conferma, imbarco, itinerario, rimborso, cancellazione, annullamento | |
 | Codes | "codice di verifica", "codice di accesso", "codice di sicurezza" | never `codice` alone: it matches "codice fiscale" and "codice prenotazione" |
-| Shipping | spedito, spedizione, "in consegna", consegnato | |
+| Shipping | spedito, spedizione, "in consegna", consegnato, pacco | |
 | Sign-in alerts | "nuovo accesso", "avviso di sicurezza", "accesso effettuato" | |
 | Social security alerts | sicurezza, accesso, codice | |
 | Personal mail domains | libero.it, alice.it, tim.it, virgilio.it, hotmail.it, outlook.it, yahoo.it | |
