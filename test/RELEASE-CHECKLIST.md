@@ -24,7 +24,7 @@ The automatic tests (`test/code.test.js`) check the logic against a fake Gmail. 
 ### Analysis (`analyze()`)
 
 - [ ] First line: `Mailbox: <demo address> | Configuration 1 of 2: analysis | program <version>`. The chat compares the version with the one its instructions expect.
-- [ ] Security: the filter `from: (sicurezza@intesasanpaolo.com) => +TRASH` is listed, and the chat stops on it before going on.
+- [ ] Security: the filter `query: from:(sicurezza@intesasanpaolo.com)  =>  +TRASH` is listed, and the chat stops on it before going on.
 - [ ] Census complete: no "Time is up", no "stops here". Note how long `analyze()` took.
 - [ ] The census lists these companies: grupposandonato.it, synlab.it, inps.it, agenziaentrate.gov.it, pagopa.gov.it, regione.lombardia.it, comune.milano.it, brt.it, inpost.it, gls-italy.com, dhl.com, wetransfer.com, samsung-mail.com, ikea.it (its invoices, `ikea-fattura@booking.email.ikea.it`), enel.com, a2a.eu, iliad.it, vodafone.it, spotify.com, netflix.com, google.com, apple.com, microsoft.com, posteitaliane.it, intesasanpaolo.com, generali.it, paypal.it, amazon.it, trenitalia.it, booking.com, uber.com, indeed.com, ilpost.it, medium.com, erboristeriailmelo.it, studiobassi-srl.it.
 - [ ] The census does not list people (gmail.com, hotmail.it, libero.it, icloud.com, web.de), promotions (zalando, groupon, ryanairemail) or social networks, and shows no subjects.
