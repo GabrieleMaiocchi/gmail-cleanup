@@ -101,7 +101,8 @@ skills/gmail-cleanup/      the skill
   assets/                  the Apps Script files handed to the mailbox owner
 test/code.test.js          runs the script against a fake Gmail: node test/code.test.js
 test/live-test.gs          step-by-step test on a real throwaway Gmail account
-test/demo-mailbox.gs       fills a throwaway Gmail account with 1000 realistic messages, to rehearse the whole skill
+test/demo-mailbox.gs       fills a throwaway Gmail account with about 1250 realistic messages of every kind, to rehearse the whole skill
+test/RELEASE-CHECKLIST.md  the rehearsal on that account before every release, with what to check
 build.sh                   builds dist/ (zip + single file); GitHub Actions runs it and attaches the files to each release
 README.it.md               the guide for non-developers, in Italian
 ```
