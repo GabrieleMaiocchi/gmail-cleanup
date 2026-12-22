@@ -4,7 +4,7 @@ The automatic tests (`test/code.test.js`) check the logic against a fake Gmail. 
 
 ## Once: the demo account
 
-1. Create a new Gmail account used only for this. Set its language to Italian (myaccount.google.com → Dati e privacy → Lingua), like most owners.
+1. Create a new Gmail account used only for this. Set its language to Italian (myaccount.google.com/language, or Informazioni personali → Lingua), like most owners.
 2. Use it in its own browser profile or in a private window, never next to a real account.
 3. Fill it: `test/demo-mailbox.gs`, steps 1 to 3 at its top (about 1250 messages, two or three runs of `seed()`).
 
