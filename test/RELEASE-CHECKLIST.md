@@ -11,7 +11,7 @@ The automatic tests (`test/code.test.js`) check the logic against a fake Gmail. 
 ## Every release
 
 1. **Files to test:** the ones the release will hand over. Merge the pull requests into main, then go to Actions → the last **Test and release** run on main → **Artifacts** → download `gmail-cleanup` (the all-in-one file and the zip).
-2. **Fresh mailbox:** if the account was already used, delete the old "Gmail Cleanup" script project, run `reset()` and then `seed()` (`test/demo-mailbox.gs`).
+2. **Fresh mailbox:** if the account was already used: create the "Seed" project as in `test/demo-mailbox.gs` and run `reset()` there until it prints "Reset done". Empty the trash in Gmail (Cestino → **Svuota il cestino ora**), run `seed()` until it prints "Done", then delete the "Seed" project and the old "Gmail Cleanup" script project.
 3. **AI:** start a new chat with the all-in-one file. Change AI from release to release, free plan: Gemini, ChatGPT, Claude. Act as the owner: answer the questions, follow only what the chat says.
 4. Tick every line below. Open a **Report a problem** issue for each one that fails, and release only when all pass.
 
