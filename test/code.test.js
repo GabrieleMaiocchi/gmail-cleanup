@@ -93,7 +93,7 @@ assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 2499, 'run trashes only
 assert(!msgs.p0.labelIds.includes('TRASH'), 'starred message kept');
 assert(!lab('Gmail Cleanup/To trash'), 'to-trash label removed');
 // The starred promo and the 3 PayPal messages are left in the Inbox: run() lists them, people only counted.
-assert(/=== Left in the Inbox without a label: about 4 messages/.test(runReport), 'run reports what is left');
+assert(/=== Left in the Inbox without a label:  4 messages/.test(runReport) && runReport.includes('Next: check the Inbox'), 'run reports what is left');
 assert(runReport.includes('promo.com') && runReport.includes('people at gmail.com 3') && !runReport.includes('mum@'), 'leftovers by sender');
 msgs.p0.labelIds.pop(); // unstarred, so the counts below stay round
 assert.strictEqual(n(m => m.labelIds.includes('INBOX') && m.kind === 'paypal'), 3, 'count-only op untouched');
@@ -152,6 +152,7 @@ assert.strictEqual(report.split('=== category:social').length, 2, 'a repeated se
 assert(report.includes('people at gmail.com 3') && !report.includes('mum@') && !report.includes('Private'), 'people only counted');
 assert(/=== Your labels: .*Finance \d+/.test(report) && !/Your labels:.*Gmail Cleanup/.test(report), 'the owner\'s labels, without the service ones');
 assert(report.includes('Lavoro/Annunci 0') && !report.includes('Rossi') && / · \d+ more, names not shown/.test(report), 'a private label name is only counted');
+out = []; printCounts_('After'); assert(/^After: \d+ messages in all \(\d+ before\), /.test(out[0]), 'after shows the count of analyze() too');
 assert(!report.includes('Check by hand'), 'the security check asks for no checks by hand: they belong to the wrap-up');
 // With no forwarding addresses or no filters, the real API may answer null instead of an empty list.
 const settings = Gmail.Users.Settings, realFilters = settings.Filters.list, realForwarding = settings.ForwardingAddresses.list;

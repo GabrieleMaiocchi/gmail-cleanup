@@ -81,7 +81,7 @@ After **run**, before **finish**:
 
 ## If the chat is full, or you come back later
 
-1. Open a **new chat** and attach again the file you started with, **gmail-cleanup-all-in-one.md** (Downloads folder).
+1. Open a **new chat** yourself and attach again the file you started with, **gmail-cleanup-all-in-one.md** (Downloads folder). If the chat offers to continue in a new chat with an automatic summary (ChatGPT: "Avvia una nuova chat"), that chat does not have the file: attach it there too.
 2. Paste the last **resume note** the assistant gave you (the box that starts with "Gmail Cleanup: resume note") and send.
 3. To reopen the script: **script.google.com** (in a private window, if you used one) → **Gmail Cleanup**.
 

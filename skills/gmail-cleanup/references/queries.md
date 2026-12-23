@@ -14,7 +14,9 @@ Templates: fill `<...>` with the senders of the census (`senders.md`). `$name` i
 
 | Label | Query | Arrives in |
 |---|---|---|
-| Family | `from:(<every address the owner gave>)` | Inbox |
+| Family | `from:(<addresses of family and friends>)` | Inbox |
+| Work | `from:(<addresses of colleagues and clients>)` | Inbox |
+| Security alerts | `$signin` | Inbox |
 | Finance | `from:(<banks, payment apps, insurers, all their domains>) -category:promotions` | label only |
 | Invoices | `($invoices OR from:(invoice OR billing)) -subject:(baggage OR bagaglio OR "prenotazione ricevuta" OR "candidatura ricevuta") -from:(<business.amazon.* domains>)` | label only |
 | Shopping | `(from:(<shops, food delivery>) OR from:"Uber Eats") -category:promotions` | label only |
@@ -51,10 +53,9 @@ All `trash: true, evenIfLabeled: true`: only starred messages are kept, and invo
 | Codes | `$codes older_than:7d -label:<invoices label> -$invoices` |
 | Shipping | `($shipping OR from:(<couriers in the census>)) older_than:1m -category:promotions -label:<invoices label> -$invoices` |
 | File transfers | `from:(wetransfer.com OR <others found>) older_than:1m` |
-| Sign-in alerts | `$signin older_than:3m` |
 | Past invitations | `filename:invite.ics older_than:1m` |
 
-Shipping notices from shops (Amazon "your order has shipped") are disposable too: the order confirmation is kept, by Shopping and Invoices. **Sign-in alerts** stay in the Inbox while recent: label-only filters and the social deletion leave them out (`-$signin`, `-$security`); after 3 months they are disposable. Never `code` or `codice` alone in a deletion: it matches tax and booking codes.
+Shipping notices from shops (Amazon "your order has shipped") are disposable too: the order confirmation is kept, by Shopping and Invoices. **Security alerts** (new sign-in, new device, password changed) are never deleted, from any sender: they get their own label in the Inbox, and the social deletion leaves them out (`-$security`). Never `code` or `codice` alone in a deletion: it matches tax and booking codes.
 
 ## Importance
 

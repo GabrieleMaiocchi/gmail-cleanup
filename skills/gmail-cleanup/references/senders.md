@@ -35,4 +35,4 @@ Sorted without asking, when they appear in the census. Domains are examples: use
 
 ## Personal choices (always ask)
 
-People for Family (all their addresses), newsletters they read (by name, then all their domains), sub-labels, and local or niche senders (clubs, schools, professionals, local shops).
+People (all their addresses: family and friends to Family, colleagues to Work), newsletters they read (by name, then all their domains), sub-labels, and local or niche senders (clubs, schools, professionals, local shops).

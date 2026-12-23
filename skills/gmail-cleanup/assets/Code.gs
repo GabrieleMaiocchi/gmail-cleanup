@@ -53,8 +53,10 @@ const WORDS = {
     '"codice di verifica" OR "codice di accesso" OR "codice di sicurezza")',
   shipping: 'subject:(shipped OR shipment OR "out for delivery" OR delivered OR tracking OR parcel OR spedito OR spedizione OR ' +
     '"in consegna" OR consegnato OR pacco OR tracciamento)',
-  signin: 'subject:("new sign-in" OR "security alert" OR "new login" OR "new device" OR "nuovo accesso" OR ' +
-    '"avviso di sicurezza" OR "accesso effettuato")',
+  // Security alerts: never deleted, they get their own label (references/queries.md).
+  signin: 'subject:("new sign-in" OR "security alert" OR "new login" OR "new device" OR "used to sign in" OR ' +
+    '"password changed" OR "nuovo accesso" OR "avviso di sicurezza" OR "accesso effettuato" OR "usato per accedere" OR ' +
+    '"password modificata")',
   security: 'subject:(password OR security OR "sign-in" OR code OR sicurezza OR accesso OR codice)',
   applications: 'subject:("application received" OR "job application" OR "your application" OR "thank you for applying" OR ' +
     'candidatura OR "percorso di selezione")',
@@ -195,6 +197,8 @@ function run() {
   printCounts_('After');
   // What no operation took care of: the assistant may propose a short extra round for it.
   printSearch_('Left in the Inbox without a label', 'in:inbox -has:userlabels', config.sample);
+  // Printed by the program, so it reaches the chat even when the chat has lost its instructions.
+  console.log('Next: check the Inbox, the labels and the search in:trash label:gmail-cleanup-trashed, then finish().');
 }
 
 function undo() {
@@ -214,6 +218,8 @@ function finish() {
   });
   labels = null;
   console.log('Cycle closed. Trashed messages stay in the Gmail trash for 30 days anyway.');
+  console.log('Last, 5 minutes: myaccount.google.com/security-checkup (2-Step Verification, devices, apps), ' +
+    'and Gmail -> Manage subscriptions for what you do not read.');
 }
 
 function disableMaintenance() {
@@ -309,7 +315,7 @@ function printSenders_() {
 const COMMON_LABELS = ['family', 'famiglia', 'work', 'lavoro', 'job alerts', 'annunci', 'applications', 'candidature',
   'finance', 'finanza', 'bank', 'banca', 'invoices', 'fatture', 'bills', 'bollette', 'receipts', 'ricevute', 'tax', 'tasse',
   'shopping', 'acquisti', 'orders', 'ordini', 'travel', 'viaggi', 'bookings', 'prenotazioni', 'health', 'salute',
-  'public offices', 'enti pubblici', 'accounts', 'account e servizi', 'services', 'servizi', 'offers', 'offerte',
+  'public offices', 'enti pubblici', 'security', 'sicurezza', 'accounts', 'account e servizi', 'services', 'servizi', 'offers', 'offerte',
   'newsletter', 'newsletters', 'social', 'home', 'casa', 'car', 'auto', 'insurance', 'assicurazioni', 'school', 'scuola',
   'university', 'università', 'personal', 'personale', 'notifications', 'notifiche', 'documents', 'documenti', 'archive', 'archivio'];
 
@@ -344,8 +350,10 @@ function printSearch_(title, query, sample) {
   const inTrash = /\bin:(trash|spam)\b/.test(query); // the API skips trash and spam unless asked
   // resultSizeEstimate is Gmail's own estimate: fast, but only approximate.
   const estimate = (retry_(function () { return Gmail.Users.Messages.list('me', { q: query, maxResults: 1, includeSpamTrash: inTrash }); }) || {}).resultSizeEstimate || 0;
-  console.log('=== ' + title + ': about ' + estimate + ' messages');
-  printSample_(findMessages_(query, sample, null, inTrash));
+  const ids = findMessages_(query, sample, null, inTrash);
+  // Fewer than the sample: they are all there, and the exact count beats the estimate (201 for 24).
+  console.log('=== ' + title + ': ' + (ids.length < sample ? ids.length : 'about ' + Math.max(estimate, ids.length)) + ' messages');
+  printSample_(ids);
 }
 
 // Changes nothing: it reads the settings someone could use to copy or hide the owner's mail.
@@ -459,9 +467,14 @@ function printHeader_() {
 }
 
 // Printed by analyze() and run(): the assistant shows the owner the before and after.
+// analyze() keeps its count, so run() prints before and after in one line.
 function printCounts_(when) {
   const inbox = Gmail.Users.Labels.get('me', 'INBOX');
-  console.log(when + ': ' + Gmail.Users.getProfile('me').messagesTotal + ' messages in all, ' +
+  const total = Gmail.Users.getProfile('me').messagesTotal;
+  const props = PropertiesService.getScriptProperties();
+  const before = when === 'After' ? props.getProperty('before') : null;
+  if (when === 'Before') props.setProperty('before', String(total));
+  console.log(when + ': ' + total + ' messages in all' + (before ? ' (' + before + ' before)' : '') + ', ' +
     inbox.messagesTotal + ' in the Inbox, ' + inbox.messagesUnread + ' unread in the Inbox');
 }
 

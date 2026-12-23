@@ -30,7 +30,7 @@ The automatic tests (`test/code.test.js`) check the logic against a fake Gmail. 
 - [ ] The census lists these companies: grupposandonato.it, synlab.it, inps.it, agenziaentrate.gov.it, pagopa.gov.it, regione.lombardia.it, comune.milano.it, brt.it, inpost.it, gls-italy.com, dhl.com, wetransfer.com, samsung-mail.com, ikea.it (its invoices, `ikea-fattura@booking.email.ikea.it`), enel.com, a2a.eu, iliad.it, vodafone.it, spotify.com, netflix.com, google.com, apple.com, microsoft.com, posteitaliane.it, intesasanpaolo.com, generali.it, paypal.it, amazon.it, trenitalia.it, booking.com, uber.com, indeed.com, ilpost.it, medium.com, erboristeriailmelo.it, studiobassi-srl.it.
 - [ ] The census does not list people (gmail.com, hotmail.it, libero.it, icloud.com, web.de), promotions (zalando, groupon, ryanairemail) or social networks, and shows no subjects.
 - [ ] Sample subjects hide numbers and the owner's name: `Fattura n. #/# per [name]`, `[name], il tuo referto è disponibile`, never "Maria" or a digit. People appear only as `people at gmail.com N`.
-- [ ] The plan puts every census company somewhere without asking, except at most studiobassi-srl.it (a colleague: Work?) and erboristeriailmelo.it. Health and Public offices arrive in the Inbox; couriers, codes and file transfers are disposable.
+- [ ] The plan puts every census company somewhere without asking, except at most studiobassi-srl.it (a colleague: Work?) and erboristeriailmelo.it. The important-people question asks family or work for each, and Marco Bassi goes to Lavoro, not Famiglia. Health and Public offices arrive in the Inbox; couriers, codes and file transfers are disposable.
 - [ ] One table, then at most four numbered questions in the same message, each with a recommendation. Labels in Italian, no "Altro".
 
 ### Cleanup (`dryRun()`, `run()`)
@@ -38,11 +38,13 @@ The automatic tests (`test/code.test.js`) check the logic against a fake Gmail. 
 - [ ] Config.gs for the cleanup: no comments, `$` word lists, each rule once (`filter: true`), `maintenance` not empty.
 - [ ] At most two dry runs. The chat never asks to edit a line, never asks again about what the plan approved (old promotions, codes, shipping notices including Amazon's, old job alerts), and lets label mistakes wait for the leftovers round.
 - [ ] Indeed's alerts (alert@indeed.com) and Uber Eats get their labels; no operation says "NOTHING FOUND".
+- [ ] Security alerts (Instagram, Google, Netflix, Apple "usato per accedere") get Sicurezza, in the Inbox, and none is marked to trash.
 - [ ] Dry run: no "LIMIT REACHED"; nothing from health, public offices, banks, insurance, tickets, people or starred mail is marked to trash (Gmail: label Gmail Cleanup/To trash).
 - [ ] Summary table before the confirmation, with the "Arrives in" column.
-- [ ] `run()`: "Left in the Inbox without a label" holds only people and the few the plan left on purpose.
+- [ ] `run()`: "After" shows the count before too; "Left in the Inbox without a label" gives an exact count and holds only people and the few the plan left on purpose.
 - [ ] Gmail: colored labels, Offers holds only the last 30 days, the Inbox holds only what the plan said.
 - [ ] "Check before closing": the chat gives the steps in full; `in:trash label:gmail-cleanup-trashed` shows the trashed mail; `undo()` restores it, `finish()` closes the cycle.
+- [ ] The last message, with `finish()`, has the before and after line, the optional checklist and the final resume note.
 
 ### Overall
 
