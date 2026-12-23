@@ -93,7 +93,7 @@ assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 2499, 'run trashes only
 assert(!msgs.p0.labelIds.includes('TRASH'), 'starred message kept');
 assert(!lab('Gmail Cleanup/To trash'), 'to-trash label removed');
 // The starred promo and the 3 PayPal messages are left in the Inbox: run() lists them, people only counted.
-assert(/=== Left in the Inbox without a label:  4 messages/.test(runReport) && runReport.includes('Next: check the Inbox'), 'run reports what is left');
+assert(/=== Left in the Inbox without a label: 4 messages/.test(runReport) && runReport.includes('Next: check the Inbox'), 'run reports what is left');
 assert(runReport.includes('promo.com') && runReport.includes('people at gmail.com 3') && !runReport.includes('mum@'), 'leftovers by sender');
 msgs.p0.labelIds.pop(); // unstarred, so the counts below stay round
 assert.strictEqual(n(m => m.labelIds.includes('INBOX') && m.kind === 'paypal'), 3, 'count-only op untouched');
