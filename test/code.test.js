@@ -30,7 +30,8 @@ const match = (m, q = '') => {
   return !base || base === 'in:trash' || base === m.kind;
 };
 let inserted = [];
-global.Utilities = { Charset: { UTF_8: 'UTF-8' }, DigestAlgorithm: { MD5: 'md5' }, base64EncodeWebSafe: s => Buffer.from(s).toString('base64url'),
+let slept = 0;
+global.Utilities = { Charset: { UTF_8: 'UTF-8' }, DigestAlgorithm: { MD5: 'md5' }, sleep: ms => { slept += ms; }, base64EncodeWebSafe: s => Buffer.from(s).toString('base64url'),
   computeDigest: (a, s) => [...require('crypto').createHash(a).update(s).digest()] };
 const props = {};
 global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) };
@@ -117,7 +118,13 @@ createFilters_(); createFilters_();
 assert.strictEqual(filters.length, 4, 'one filter per operation with filter, not duplicated, none without');
 assert.deepStrictEqual(filters[2], { criteria: { query: 'promo' }, action: { addLabelIds: ['TRASH'] } }, 'filter with its own query');
 assert.deepStrictEqual(filters[3], { criteria: { query: 'q4' }, action: { addLabelIds: [lab('Bills')], removeLabelIds: ['INBOX'] } }, 'filter: true');
-filters.splice(2); CONFIG.operations = savedOps;
+filters.splice(2);
+// run() creates them even when CONFIG.filters is empty: the filters now live in the operations.
+const savedFilters = CONFIG.filters; CONFIG.filters = [];
+CONFIG.operations = [{ name: 'X', query: 'qx', label: 'Bills', filter: true }];
+dryRun(); run();
+assert(filters.some(f => f.criteria.query === 'qx'), 'run() creates the filters of the operations');
+filters.splice(2); CONFIG.filters = savedFilters; CONFIG.operations = savedOps;
 enableMaintenance_(); enableMaintenance_();
 assert.strictEqual(triggers.length, 1, 'one maintenance trigger');
 CONFIG.maintenance = [{ name: 'Promos', query: 'promo', trash: true }];
@@ -148,6 +155,16 @@ settings.Filters.list = () => null; settings.ForwardingAddresses.list = () => nu
 out = []; analyze();
 assert(out.join('\n').includes('no filters'), 'analyze survives empty answers');
 settings.Filters.list = realFilters; settings.ForwardingAddresses.list = realForwarding;
+// Filters on people: the report shows only their provider; company addresses stay visible.
+filters.push({ criteria: { from: 'Mum@gmail.com', query: 'from:(sicurezza@bank.it OR dad@libero.it)' }, action: { addLabelIds: ['TRASH'] } },
+  { criteria: { from: '(Mario Rossi OR bank.it)', to: 'owner@example.com', subject: 'Referto 2024 per Owner' }, action: { addLabelIds: ['TRASH'] } },
+  { criteria: { from: 'm.rossi', query: 'from:mario.rossi OR "Mario Rossi" fattura -is:starred category:updates subject:(Owner 12) filename:mario.pdf' }, action: { addLabelIds: ['TRASH'] } });
+out = []; checkSecurity_(); const security = out.join('\n');
+assert(!/mum@|dad@|mario|rossi|2024/i.test(security), 'no people, names or numbers in the filter report');
+assert(security.includes('from: [person at gmail.com] | query: from:(sicurezza@bank.it OR [person at libero.it])'), 'company addresses stay');
+assert(security.includes('from: ([name] [name] OR bank.it) | to: owner@example.com | subject: Referto # per [name]'), 'names and subjects hidden');
+assert(security.includes('from: [name] | query: from:[name] OR [text] [text] -is:starred category:updates subject:([name] #) filename:[text]'), 'names hidden in queries');
+filters.splice(-3);
 
 // One cycle: what gets a label in the same configuration is not trashed, and run() also
 // creates the filters and turns maintenance on.
@@ -203,4 +220,17 @@ msgs.b0 = { labelIds: ['INBOX'], kind: 'bill', from: 'Enel <noreply@enel.com>', 
 msgs.b1 = { labelIds: ['INBOX'], kind: 'bill', from: 'Enel <noreply@enel.com>', to: 'owner@example.com <owner@example.com>', subject: 'Example 1' };
 out = []; printSample_(['b1', 'b0']);
 assert.strictEqual(out[1], 'Subjects: Example # | Fattura #/# per [name] [name] ([name]) [address]', 'subjects hide numbers and names');
+// Too many calls in a minute: Gmail refuses a few, the script waits and goes on; other errors stop it.
+const realGet = Gmail.Users.Messages.get; let refusals = 2;
+Gmail.Users.Messages.get = (u, id, o) => {
+  if (refusals-- > 0) throw new Error("API call to gmail.users.messages.get failed with error: Quota exceeded for quota metric 'Total Query Cost'");
+  return realGet(u, id, o);
+};
+delete headersById.p5; out = []; printSample_(['p5']);
+assert(slept === 3000 && out[0].includes('promo.com'), 'waits 1 + 2 seconds after two refusals, then reads');
+refusals = 99; delete headersById.p6;
+assert.throws(() => printSample_(['p6']), /Quota exceeded/, 'gives up after about a minute');
+Gmail.Users.Messages.get = () => { throw new Error('Not Found'); }; slept = 0; delete headersById.p7;
+assert.throws(() => printSample_(['p7']), /Not Found/); assert.strictEqual(slept, 0, 'other errors are not retried');
+Gmail.Users.Messages.get = realGet;
 process.stdout.write('ALL CHECKS PASSED\n');

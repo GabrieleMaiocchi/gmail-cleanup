@@ -260,7 +260,7 @@ function printSenders_() {
     counts[main] = 0;
     Object.keys(found[main].domains).forEach(function (domain) {
       if (timeIsUp_()) return;
-      counts[main] += (Gmail.Users.Messages.list('me', { q: CENSUS_QUERY + ' from:' + domain, maxResults: 1 }) || {}).resultSizeEstimate || 0;
+      counts[main] += (retry_(function () { return Gmail.Users.Messages.list('me', { q: CENSUS_QUERY + ' from:' + domain, maxResults: 1 }); }) || {}).resultSizeEstimate || 0;
     });
   });
   const mains = Object.keys(found).sort(function (a, b) { return counts[b] - counts[a]; });
@@ -286,7 +286,7 @@ function mainDomain_(domain) {
 function printSearch_(title, query, sample) {
   const inTrash = /\bin:(trash|spam)\b/.test(query); // the API skips trash and spam unless asked
   // resultSizeEstimate is Gmail's own estimate: fast, but only approximate.
-  const estimate = (Gmail.Users.Messages.list('me', { q: query, maxResults: 1, includeSpamTrash: inTrash }) || {}).resultSizeEstimate || 0;
+  const estimate = (retry_(function () { return Gmail.Users.Messages.list('me', { q: query, maxResults: 1, includeSpamTrash: inTrash }); }) || {}).resultSizeEstimate || 0;
   console.log('\n=== ' + title + ': about ' + estimate + ' messages');
   printSample_(findMessages_(query, sample, null, inTrash));
 }
@@ -312,8 +312,7 @@ function checkSecurity_() {
   filters.forEach(function (f) {
     const c = f.criteria || {};
     const a = f.action || {};
-    const criteria = [c.from && 'from: ' + c.from, c.to && 'to: ' + c.to, c.subject && 'subject: ' + c.subject, c.query && 'query: ' + c.query]
-      .filter(Boolean).join(' | ');
+    const criteria = filterCriteria_(c);
     const actions = [
       (a.addLabelIds || []).map(function (id) { return '+' + (names[id] || id); }).join(' '),
       (a.removeLabelIds || []).map(function (id) { return '-' + (names[id] || id); }).join(' '),
@@ -401,7 +400,7 @@ function findMessages_(query, max, labelIds, includeTrash) {
     if (query) options.q = query;
     if (labelIds) options.labelIds = labelIds;
     if (page) options.pageToken = page;
-    const response = Gmail.Users.Messages.list('me', options) || {};
+    const response = retry_(function () { return Gmail.Users.Messages.list('me', options); }) || {};
     (response.messages || []).forEach(function (m) { ids.push(m.id); });
     page = response.nextPageToken;
   } while (page && (!max || ids.length < max));
@@ -434,7 +433,7 @@ function modifyMessages_(ids, add, remove) {
     const request = { ids: ids.slice(i, i + 1000) };
     if (add.length) request.addLabelIds = add;
     if (remove.length) request.removeLabelIds = remove;
-    Gmail.Users.Messages.batchModify(request, 'me');
+    retry_(function () { return Gmail.Users.Messages.batchModify(request, 'me'); });
   }
 }
 
@@ -442,12 +441,49 @@ function modifyMessages_(ids, add, remove) {
 const headersById = {};
 function headers_(id) {
   if (!headersById[id]) {
-    const m = Gmail.Users.Messages.get('me', id, { format: 'metadata', metadataHeaders: ['From', 'To', 'Subject'] });
+    const m = retry_(function () { return Gmail.Users.Messages.get('me', id, { format: 'metadata', metadataHeaders: ['From', 'To', 'Subject'] }); });
     const headers = {};
     ((m.payload || {}).headers || []).forEach(function (h) { headers[h.name.toLowerCase()] = h.value; });
     headersById[id] = headers;
   }
   return headersById[id];
+}
+
+// What the filter report may show: search operators, company addresses and domains, and subjects as
+// the other reports print them (privateSubject_). A person's address becomes [person at gmail.com], any
+// other name [name], free search words [text]: people never reach the chat. Forwarding addresses are
+// printed elsewhere, as they are: the owner must see where their mail goes.
+function filterCriteria_(c) {
+  return [c.from && 'from: ' + hideSenders_(c.from), c.to && 'to: ' + hideSenders_(c.to),
+    c.subject && 'subject: ' + privateSubject_(c.subject), c.query && 'query: ' + hideQuery_(c.query)].filter(Boolean).join(' | ');
+}
+
+// Every word of a from/to value: a company address or domain stays (bank.it, news@bank.it), anything
+// else is hidden. A domain must end in a country code or a common ending, so "mario.rossi" is a name.
+function hideSenders_(value) {
+  return value.replace(/[^\s(){}"]+/g, function (word) {
+    if (/^(OR|AND)$/.test(word)) return word;
+    const m = /^(-?)(?:[^@\s]+@)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/i.exec(word);
+    if (!m) return '[name]';
+    const domain = m[2].toLowerCase();
+    if (PERSONAL.test(domain)) return m[1] + '[person at ' + domain + ']';
+    return /\.([a-z]{2}|com|net|org|info|biz|eu|io|app)$/.test(domain) ? word : m[1] + '[name]';
+  });
+}
+
+// A filter's query: senders as above, subjects as privateSubject_, generic operators (category:, is:,
+// older_than:, ...) and labels as they are (the report shows label names in the actions too), the
+// values of the others (filename:, ...), free words and quoted phrases as [text].
+// Limit, the same as the census: a person writing from a domain of their own looks like a company.
+function hideQuery_(query) {
+  return query.replace(/(-?)(\w+):(\([^)]*\)|"[^"]*"|[^\s()]+)|"[^"]*"|[^\s()"]+/g, function (all, neg, op, value) {
+    if (op) {
+      if (/^(from|to|cc|bcc|deliveredto|list)$/i.test(op)) return neg + op + ':' + hideSenders_(value);
+      if (/^subject$/i.test(op)) return neg + op + ':' + privateSubject_(value);
+      return /^(is|has|in|category|label|older_than|newer_than|older|newer|larger|smaller|size)$/i.test(op) ? all : neg + op + ':[text]';
+    }
+    return /^-?(OR|AND)$/.test(all) ? all : '[text]';
+  });
 }
 
 // Prints the senders grouped by domain and a few subjects, in two lines, so the log is short to paste:
@@ -563,6 +599,20 @@ function removeTriggers_(functionName) {
   ScriptApp.getProjectTriggers()
     .filter(function (t) { return t.getHandlerFunction() === functionName; })
     .forEach(function (t) { ScriptApp.deleteTrigger(t); });
+}
+
+// Gmail lets one person make only so many calls a minute (about 3000 message reads): past that it
+// answers "Quota exceeded" or "Rate Limit Exceeded" until the minute is over. Waits 1, 2, 4... seconds
+// and tries again, about a minute in all, then gives up with Gmail's error. Other errors pass at once.
+function retry_(call) {
+  for (let wait = 1000; ; wait *= 2) {
+    try {
+      return call();
+    } catch (e) {
+      if (wait > 32000 || !/quota exceeded|rate limit/i.test(e.message)) throw e;
+      Utilities.sleep(wait);
+    }
+  }
 }
 
 // True when the script is close to Google's 6-minute limit: long loops stop cleanly instead of crashing.

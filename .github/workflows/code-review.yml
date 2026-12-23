@@ -1,6 +1,7 @@
 # Code review by Claude on every pull request, then on every new push only what changed since its
-# last review, without repeating what it already said. It comments on the pull request (inline for specific lines, plus one summary); it never
-# approves, changes code or merges. It is not a required check: merging does not wait for it.
+# last review, without repeating what it already said. Only important problems, at most 3 inline
+# comments a round, and one summary per pull request, updated in place: a push with nothing new
+# adds no comment. It never approves, changes code or merges. It is not a required check.
 #
 # Needs, once: the Claude GitHub app installed on this repository (github.com/apps/claude) and
 # the secret CLAUDE_CODE_OAUTH_TOKEN (Settings → Secrets and variables → Actions), made with
@@ -49,14 +50,20 @@ jobs:
             1. Read what was already said: `gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments`
                and `gh pr view ${{ github.event.pull_request.number }} --comments`. Never report a
                problem raised there again, even if it is not fixed yet.
-            2. Find the last review: the most recent summary ending with "Reviewed up to: <commit>".
+            2. Find the last review: the most recent comment of yours ending with "Reviewed up to: <commit>"
+               (`gh api repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments`). It is the summary; note its id.
                If there is one, review only what changed since then:
                `gh api repos/${{ github.repository }}/compare/<commit>...${{ github.event.pull_request.head.sha }} --jq '.files[] | .filename, .patch'`
                and of that only the parts that are also in `gh pr diff` (the rest came in from main
                and was reviewed in its own pull request). If there is none, or that command fails,
                review the whole pull request.
 
-            Report only real problems, most serious first:
+            Report only important problems: ones that would trash mail that should be kept, break a
+            run, let private data reach the chat, or leave the owner or the assistant with wrong
+            instructions. Nothing minor: no wording, style, naming, small inconsistencies or
+            "could also" remarks, and no praise. At most 3 inline comments per round, the most
+            serious first; if there are more, name the others in one line each in the summary.
+            Where to look:
 
             - Bugs in skills/gmail-cleanup/assets/Code.gs (Google Apps Script, Gmail advanced service):
               wrong searches, mail trashed that should be kept (starred, labeled, people), null API
@@ -72,11 +79,19 @@ jobs:
             - test/code.test.js: changed behavior without a check.
 
             Use `mcp__github_inline_comment__create_inline_comment` (with `confirmed: true`) for a problem
-            on specific lines, and one `gh pr comment` at the end with a short summary. Each inline
-            comment says the problem in a few lines and ends with the fix: when it fits in the lines
-            commented on, as a ```suggestion block holding those lines rewritten in full (the author
-            applies it with one click); otherwise as a short description of what to change and where. If there is
-            nothing new to report, the summary says so in one line. The summary always ends with the line
-            "Reviewed up to: ${{ github.event.pull_request.head.sha }}". No praise and no style remarks.
+            on specific lines. Each inline comment says the problem in a few lines and ends with the
+            fix: when it fits in the lines commented on, as a ```suggestion block holding those lines
+            rewritten in full (the author applies it with one click); otherwise as a short description
+            of what to change and where.
+
+            One summary per pull request, never a second one:
+            - If you found a summary in step 2, update it in place with
+              `gh api repos/${{ github.repository }}/issues/comments/<id> -X PATCH -f body='...'`.
+              With nothing new to report, keep its text and change only its last line.
+            - If there is none and you found problems, create it with `gh pr comment`. With nothing
+              to report and no summary yet, post nothing at all: the next push reviews the whole
+              pull request again.
+            The summary lists the important problems still open, in a few lines, and always ends
+            with the line "Reviewed up to: ${{ github.event.pull_request.head.sha }}".
           claude_args: |
-            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments:*),Bash(gh api repos/${{ github.repository }}/compare/:*)"
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments:*),Bash(gh api repos/${{ github.repository }}/compare/:*),Bash(gh api repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments:*),Bash(gh api repos/${{ github.repository }}/issues/comments/:*)"
