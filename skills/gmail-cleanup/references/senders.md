@@ -20,6 +20,8 @@ A sender that is not in the table but clearly belongs to a genre (another bank, 
 | Travel | Flights | ryanair.com, ryanairemail.com, easyjet.com, ita-airways.com, wizzair.com, ... |
 | Travel | Buses | flixbus.com, flixbus.it, ... |
 | Travel | Accommodation | booking.com, airbnb.com, airbnb.it, ... |
+| Travel | Rides | uber.com, freenow.com, bolt.eu, ... (Uber Eats receipts come from uber.com too: `subject:"Uber Eats"` goes to Shopping) |
+| Shopping | Food delivery | deliveroo.it, glovoapp.com, justeat.it, ... and Uber Eats |
 | Accounts and services | Google | accounts.google.com, google.com, payments.google.com |
 | Accounts and services | Apple, Microsoft, Samsung | apple.com, id.apple.com, microsoft.com, accountprotection.microsoft.com, samsung.com, samsung-mail.com |
 | Accounts and services | Streaming and subscriptions | spotify.com, netflix.com, primevideo.com, disneyplus.com, ... |
