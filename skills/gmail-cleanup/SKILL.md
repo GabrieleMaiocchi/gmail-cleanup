@@ -77,7 +77,7 @@ Permissions: `gmail.modify`, `gmail.settings.basic`, `script.scriptapp`, never o
 
 | File | Purpose |
 |---|---|
-| `assets/Code.gs` | the program, never edited, never written in the chat. The owner copies it from **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/main/skills/gmail-cleanup/assets/Code.gs** |
+| `assets/Code.gs` | the program, never edited, never written in the chat. The owner copies it from **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/v1.0.7/skills/gmail-cleanup/assets/Code.gs** |
 | `assets/Config.gs` | the configuration: options and `$` word lists. Rewritten in full, with a new `name`, every time |
 | `assets/appsscript.json` | handed over as is, except `timeZone`: the owner's (`Europe/Rome`) |
 | `references/installation.md` | the owner's steps, translated |
@@ -88,7 +88,7 @@ With a Gmail connector, use it for checks: after `dryRun()`, `label:gmail-cleanu
 
 ## Script functions
 
-**These instructions go with `program main`.** Every report starts with `Mailbox: <address> | <configuration name> | program <version>`. Another version, or none: the owner copies `Code.gs` again (installation step 2.2) and runs the same function again.
+**These instructions go with `program v1.0.7`.** Every report starts with `Mailbox: <address> | <configuration name> | program <version>`. Another version, or none: the owner copies `Code.gs` again (installation step 2.2) and runs the same function again.
 
 | Function | What it does |
 |---|---|
