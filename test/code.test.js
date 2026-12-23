@@ -30,7 +30,8 @@ const match = (m, q = '') => {
   return !base || base === 'in:trash' || base === m.kind;
 };
 let inserted = [];
-global.Utilities = { Charset: { UTF_8: 'UTF-8' }, DigestAlgorithm: { MD5: 'md5' }, base64EncodeWebSafe: s => Buffer.from(s).toString('base64url'),
+let slept = 0;
+global.Utilities = { Charset: { UTF_8: 'UTF-8' }, DigestAlgorithm: { MD5: 'md5' }, sleep: ms => { slept += ms; }, base64EncodeWebSafe: s => Buffer.from(s).toString('base64url'),
   computeDigest: (a, s) => [...require('crypto').createHash(a).update(s).digest()] };
 const props = {};
 global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) };
@@ -194,4 +195,17 @@ msgs.b0 = { labelIds: ['INBOX'], kind: 'bill', from: 'Enel <noreply@enel.com>', 
 msgs.b1 = { labelIds: ['INBOX'], kind: 'bill', from: 'Enel <noreply@enel.com>', to: 'owner@example.com <owner@example.com>', subject: 'Example 1' };
 out = []; printSample_(['b1', 'b0']);
 assert.strictEqual(out[1], 'Subjects: Example # | Fattura #/# per [name] [name] ([name]) [address]', 'subjects hide numbers and names');
+// Too many calls in a minute: Gmail refuses a few, the script waits and goes on; other errors stop it.
+const realGet = Gmail.Users.Messages.get; let refusals = 2;
+Gmail.Users.Messages.get = (u, id, o) => {
+  if (refusals-- > 0) throw new Error("API call to gmail.users.messages.get failed with error: Quota exceeded for quota metric 'Total Query Cost'");
+  return realGet(u, id, o);
+};
+delete headersById.p5; out = []; printSample_(['p5']);
+assert(slept === 3000 && out[0].includes('promo.com'), 'waits 1 + 2 seconds after two refusals, then reads');
+refusals = 99; delete headersById.p6;
+assert.throws(() => printSample_(['p6']), /Quota exceeded/, 'gives up after about a minute');
+Gmail.Users.Messages.get = () => { throw new Error('Not Found'); }; slept = 0; delete headersById.p7;
+assert.throws(() => printSample_(['p7']), /Not Found/); assert.strictEqual(slept, 0, 'other errors are not retried');
+Gmail.Users.Messages.get = realGet;
 process.stdout.write('ALL CHECKS PASSED\n');

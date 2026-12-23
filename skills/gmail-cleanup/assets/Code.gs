@@ -260,7 +260,7 @@ function printSenders_() {
     counts[main] = 0;
     Object.keys(found[main].domains).forEach(function (domain) {
       if (timeIsUp_()) return;
-      counts[main] += (Gmail.Users.Messages.list('me', { q: CENSUS_QUERY + ' from:' + domain, maxResults: 1 }) || {}).resultSizeEstimate || 0;
+      counts[main] += (retry_(function () { return Gmail.Users.Messages.list('me', { q: CENSUS_QUERY + ' from:' + domain, maxResults: 1 }); }) || {}).resultSizeEstimate || 0;
     });
   });
   const mains = Object.keys(found).sort(function (a, b) { return counts[b] - counts[a]; });
@@ -286,7 +286,7 @@ function mainDomain_(domain) {
 function printSearch_(title, query, sample) {
   const inTrash = /\bin:(trash|spam)\b/.test(query); // the API skips trash and spam unless asked
   // resultSizeEstimate is Gmail's own estimate: fast, but only approximate.
-  const estimate = (Gmail.Users.Messages.list('me', { q: query, maxResults: 1, includeSpamTrash: inTrash }) || {}).resultSizeEstimate || 0;
+  const estimate = (retry_(function () { return Gmail.Users.Messages.list('me', { q: query, maxResults: 1, includeSpamTrash: inTrash }); }) || {}).resultSizeEstimate || 0;
   console.log('\n=== ' + title + ': about ' + estimate + ' messages');
   printSample_(findMessages_(query, sample, null, inTrash));
 }
@@ -391,7 +391,7 @@ function findMessages_(query, max, labelIds, includeTrash) {
     if (query) options.q = query;
     if (labelIds) options.labelIds = labelIds;
     if (page) options.pageToken = page;
-    const response = Gmail.Users.Messages.list('me', options) || {};
+    const response = retry_(function () { return Gmail.Users.Messages.list('me', options); }) || {};
     (response.messages || []).forEach(function (m) { ids.push(m.id); });
     page = response.nextPageToken;
   } while (page && (!max || ids.length < max));
@@ -424,7 +424,7 @@ function modifyMessages_(ids, add, remove) {
     const request = { ids: ids.slice(i, i + 1000) };
     if (add.length) request.addLabelIds = add;
     if (remove.length) request.removeLabelIds = remove;
-    Gmail.Users.Messages.batchModify(request, 'me');
+    retry_(function () { return Gmail.Users.Messages.batchModify(request, 'me'); });
   }
 }
 
@@ -432,7 +432,7 @@ function modifyMessages_(ids, add, remove) {
 const headersById = {};
 function headers_(id) {
   if (!headersById[id]) {
-    const m = Gmail.Users.Messages.get('me', id, { format: 'metadata', metadataHeaders: ['From', 'To', 'Subject'] });
+    const m = retry_(function () { return Gmail.Users.Messages.get('me', id, { format: 'metadata', metadataHeaders: ['From', 'To', 'Subject'] }); });
     const headers = {};
     ((m.payload || {}).headers || []).forEach(function (h) { headers[h.name.toLowerCase()] = h.value; });
     headersById[id] = headers;
@@ -553,6 +553,20 @@ function removeTriggers_(functionName) {
   ScriptApp.getProjectTriggers()
     .filter(function (t) { return t.getHandlerFunction() === functionName; })
     .forEach(function (t) { ScriptApp.deleteTrigger(t); });
+}
+
+// Gmail lets one person make only so many calls a minute (about 3000 message reads): past that it
+// answers "Quota exceeded" or "Rate Limit Exceeded" until the minute is over. Waits 1, 2, 4... seconds
+// and tries again, about a minute in all, then gives up with Gmail's error. Other errors pass at once.
+function retry_(call) {
+  for (let wait = 1000; ; wait *= 2) {
+    try {
+      return call();
+    } catch (e) {
+      if (wait > 32000 || !/quota exceeded|rate limit/i.test(e.message)) throw e;
+      Utilities.sleep(wait);
+    }
+  }
 }
 
 // True when the script is close to Google's 6-minute limit: long loops stop cleanly instead of crashing.
