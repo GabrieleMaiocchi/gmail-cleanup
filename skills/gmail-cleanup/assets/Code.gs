@@ -217,6 +217,7 @@ function finish() {
     if (id) Gmail.Users.Labels.remove('me', id);
   });
   labels = null;
+  PropertiesService.getScriptProperties().deleteProperty('before');
   console.log('Cycle closed. Trashed messages stay in the Gmail trash for 30 days anyway.');
   console.log('Last, 5 minutes: myaccount.google.com/security-checkup (2-Step Verification, devices, apps), ' +
     'and Gmail -> Manage subscriptions for what you do not read.');
@@ -345,14 +346,17 @@ function mainDomain_(domain) {
   return parts.slice(generic ? -3 : -2).join('.');
 }
 
-// Prints a search's estimated count and a sample of its senders, under the given title.
+// Prints a search's count and a sample of its senders, under the given title: the exact count when
+// every message fits in the sample, otherwise Gmail's estimate.
 function printSearch_(title, query, sample) {
   const inTrash = /\bin:(trash|spam)\b/.test(query); // the API skips trash and spam unless asked
   // resultSizeEstimate is Gmail's own estimate: fast, but only approximate.
   const estimate = (retry_(function () { return Gmail.Users.Messages.list('me', { q: query, maxResults: 1, includeSpamTrash: inTrash }); }) || {}).resultSizeEstimate || 0;
   const ids = findMessages_(query, sample, null, inTrash);
   // Fewer than the sample: they are all there, and the exact count beats the estimate (201 for 24).
-  console.log('=== ' + title + ': ' + (ids.length < sample ? ids.length : 'about ' + Math.max(estimate, ids.length)) + ' messages');
+  // None found while Gmail estimates some: a short answer from the API, so the estimate is kept.
+  const exact = ids.length < sample && (ids.length > 0 || !estimate);
+  console.log('=== ' + title + ': ' + (exact ? ids.length : 'about ' + Math.max(estimate, ids.length)) + ' messages');
   printSample_(ids);
 }
 
@@ -467,13 +471,14 @@ function printHeader_() {
 }
 
 // Printed by analyze() and run(): the assistant shows the owner the before and after.
-// analyze() keeps its count, so run() prints before and after in one line.
+// The first analyze() of a cycle keeps its count, so run() prints before and after in one line;
+// finish() forgets it. A later analyze() (a new chat, the leftovers round) does not replace it.
 function printCounts_(when) {
   const inbox = Gmail.Users.Labels.get('me', 'INBOX');
   const total = Gmail.Users.getProfile('me').messagesTotal;
   const props = PropertiesService.getScriptProperties();
   const before = when === 'After' ? props.getProperty('before') : null;
-  if (when === 'Before') props.setProperty('before', String(total));
+  if (when === 'Before' && !props.getProperty('before')) props.setProperty('before', String(total));
   console.log(when + ': ' + total + ' messages in all' + (before ? ' (' + before + ' before)' : '') + ', ' +
     inbox.messagesTotal + ' in the Inbox, ' + inbox.messagesUnread + ' unread in the Inbox');
 }

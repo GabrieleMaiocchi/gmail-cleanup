@@ -34,7 +34,7 @@ let slept = 0;
 global.Utilities = { Charset: { UTF_8: 'UTF-8' }, DigestAlgorithm: { MD5: 'md5' }, sleep: ms => { slept += ms; }, base64EncodeWebSafe: s => Buffer.from(s).toString('base64url'),
   computeDigest: (a, s) => [...require('crypto').createHash(a).update(s).digest()] };
 const props = {};
-global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) };
+global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; } }) };
 // Only the parts of the Gmail API that Code.gs uses, with the same names and arguments.
 global.Gmail = { Users: {
   getProfile: () => ({ emailAddress: 'owner@example.com', messagesTotal: Object.keys(msgs).length }),
@@ -153,6 +153,8 @@ assert(report.includes('people at gmail.com 3') && !report.includes('mum@') && !
 assert(/=== Your labels: .*Finance \d+/.test(report) && !/Your labels:.*Gmail Cleanup/.test(report), 'the owner\'s labels, without the service ones');
 assert(report.includes('Lavoro/Annunci 0') && !report.includes('Rossi') && / · \d+ more, names not shown/.test(report), 'a private label name is only counted');
 out = []; printCounts_('After'); assert(/^After: \d+ messages in all \(\d+ before\), /.test(out[0]), 'after shows the count of analyze() too');
+const firstCount = props.before; props.before = '99999'; out = []; printCounts_('Before');
+assert.strictEqual(props.before, '99999', 'a later analyze() keeps the first count of the cycle'); props.before = firstCount;
 assert(!report.includes('Check by hand'), 'the security check asks for no checks by hand: they belong to the wrap-up');
 // With no forwarding addresses or no filters, the real API may answer null instead of an empty list.
 const settings = Gmail.Users.Settings, realFilters = settings.Filters.list, realForwarding = settings.ForwardingAddresses.list;
@@ -261,4 +263,5 @@ CONFIG.operations.push({ name: 'No invitations', query: 'nothing-like-this', tra
 out = []; dryRun();
 assert(out.join('\n').includes('=== Empty (modify): 0 messages - NOTHING FOUND'), 'empty label flagged');
 assert(out.join('\n').includes('=== No invitations (trash): 0 messages\n'), 'an empty deletion is normal');
+out = []; finish(); assert(!props.before && out.join('\n').includes('security-checkup'), 'finish() forgets the count and gives the checkup');
 process.stdout.write('ALL CHECKS PASSED\n');
