@@ -241,7 +241,8 @@ CONFIG.operations = [{ name: 'Codes', query: '$codes older_than:7d', trash: true
   { name: 'Importance', query: 'is:important -$people', important: false }];
 const words = config_();
 assert(words.operations[0].query.startsWith('subject:("verification code"') && words.operations[0].query.endsWith(' older_than:7d'), '$codes expanded');
-assert(filters_(words)[0].query.includes('-subject:("new sign-in"') && !filters_(words)[0].query.includes('$'), 'filter string expanded');
+const accounts = filters_(words).find(f => f.label === 'Accounts'); // after the CONFIG.filters of earlier checks
+assert(accounts.query.includes('-subject:("new sign-in"') && !accounts.query.includes('$'), 'filter string expanded');
 assert(words.operations[2].query.includes('-from:(gmail.com OR') && words.operations[2].query.includes('web.de'), '-$people');
 assert.strictEqual(CONFIG.operations[0].query, '$codes older_than:7d', 'CONFIG itself unchanged');
 CONFIG.operations = [{ name: 'Typo', query: '$cods', trash: true }];
