@@ -12,6 +12,10 @@
 //                                     -is:starred -has:userlabels to the query by itself)
 //   evenIfLabeled: true              (with trash: labeled messages are trashed too, starred ones still not)
 //
+// Only in operations:
+//   filter: true                     (run() also creates a filter with the same query and actions, for new mail)
+//   filter: 'query'                  (the same, with its own query: for Offers, without newer_than:30d)
+//
 // Optional, with their defaults: limit: 20000 (maximum messages per operation, against a badly
 // written query), sample: 150 (messages examined for the senders in the reports).
 
@@ -32,17 +36,16 @@ const CONFIG = {
   // Messages that an operation here labels are never marked to trash, unless the trash
   // operation has evenIfLabeled: true (disposable mail: codes, shipping notices, ...).
   operations: [
-    // { name: 'Finance', query: 'from:(paypal.com)', label: 'Finance' },
-    // { name: 'Offers', query: 'category:promotions newer_than:30d -is:important', label: 'Offers', archive: true, markRead: true },
+    // { name: 'Finance', query: 'from:(paypal.com)', label: 'Finance', filter: true },
+    // { name: 'Offers', query: 'category:promotions newer_than:30d -is:important', label: 'Offers', archive: true, markRead: true,
+    //   filter: 'category:promotions -is:important' },
     // { name: 'Promotions', query: 'category:promotions older_than:30d -is:important', trash: true },
     // { name: 'Codes', query: 'subject:("verification code") older_than:7d', trash: true, evenIfLabeled: true },
   ],
 
-  // Filters: they apply to incoming mail. run() creates them.
-  // For mail already in the mailbox, add an operation with the same query.
+  // Filters with no operation of their own: they apply to incoming mail only. run() creates them.
+  // A filter that matches an operation goes in the operation, as filter: true.
   filters: [
-    // { query: 'from:(paypal.com)', label: 'Finance' },
-    // { query: 'from:(jobalerts-noreply@linkedin.com)', label: 'Work/Job alerts', archive: true, markRead: true },
     // { query: 'from:(netflix.com OR spotify.com)', important: false },
     // { query: 'from:(notification@facebookmail.com)', trash: true },
   ],

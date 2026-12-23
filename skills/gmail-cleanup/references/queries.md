@@ -27,7 +27,7 @@ Invoices also looks for the word in the sender's address, because some companies
 
 The Invoices exclusions remove the most frequent false positives: baggage notices are not payment receipts, and Amazon Business sends advertising that talks about invoices.
 
-Accounts and services is "label only": its filter archives and marks as read, but keeps security alerts in the Inbox by adding the sign-in alert subjects (Disposable mail, below, in the owner's language too) as `-subject:(...)` to the filter's query.
+Accounts and services is "label only": its filter archives and marks as read, but keeps security alerts in the Inbox by adding the sign-in alert subjects (Disposable mail, below, in the owner's language too) as `-subject:(...)` to the filter's query only: `filter: '<query> -subject:(...)'` in the operation.
 
 ## Sub-labels (only if the owner wants them)
 
@@ -47,14 +47,14 @@ Two sibling labels (e.g. Travel/Bookings and Travel/Offers) must not overlap: ch
 
 | Operation | Query | Action |
 |---|---|---|
-| Offers (full path) | `category:promotions newer_than:30d -is:important -from:(<kept newsletters, all domains>)` | label Offers, archive, markRead; plus a filter `category:promotions -from:(<kept newsletters>)` with the same actions |
+| Offers (full path) | `category:promotions newer_than:30d -is:important -from:(<kept newsletters, all domains>)` | label Offers, archive, markRead, `filter: 'category:promotions -is:important -from:(<kept newsletters>)'` |
 | Promotions | `category:promotions -is:important -from:(<kept newsletters, all domains>)`, with `older_than:30d` when Offers is used | trash |
 | Important promotions (to review) | `category:promotions is:important -is:starred` | none: dryRun() counts it, run() does nothing |
 | Updates: noise | `category:updates from:(<noise senders>)` | trash |
 | Updates: old job alerts | `category:updates from:(<alert senders>) older_than:1m` | trash, `evenIfLabeled: true` |
 | Updates: the rest (full path only) | `category:updates -is:important -from:(<transactional + kept newsletters, all domains>)` | trash |
 | Social | `category:social -is:important -subject:(password OR security OR "sign-in" OR code)` | trash |
-| Leftover newsletters | `from:(<list>)` | trash + filter with trash |
+| Leftover newsletters | `from:(<list>)` | trash, `filter: true` |
 
 ## Disposable mail
 
