@@ -143,6 +143,7 @@ assert.strictEqual(n(m => m.kind === 'paypal' && m.labelIds.includes('TRASH')), 
 Object.values(msgs).filter(m => m.kind === 'paypal').forEach(m => { m.labelIds = m.labelIds.filter(l => l !== 'TRASH'); }); // back as before
 disableMaintenance(); assert.strictEqual(triggers.length, 0);
 CONFIG.searches = ['paypal', 'category:social'];
+Gmail.Users.Labels.create({ name: 'Dr. Rossi' }); Gmail.Users.Labels.create({ name: 'Lavoro/Annunci' });
 out = []; analyze(); const report = out.join('\n');
 assert.strictEqual(n(m => m.labelIds.includes('TRASH')), 2500, 'analyze changes nothing');
 assert(report.includes('=== category:promotions') && report.includes('=== paypal'), 'default searches plus the extra ones');
@@ -150,6 +151,7 @@ assert(report.includes('=== Company senders: 0 found'), 'analyze ends with the s
 assert.strictEqual(report.split('=== category:social').length, 2, 'a repeated search runs once');
 assert(report.includes('people at gmail.com 3') && !report.includes('mum@') && !report.includes('Private'), 'people only counted');
 assert(/=== Your labels: .*Finance \d+/.test(report) && !/Your labels:.*Gmail Cleanup/.test(report), 'the owner\'s labels, without the service ones');
+assert(report.includes('Lavoro/Annunci 0') && !report.includes('Rossi') && / · \d+ more, names not shown/.test(report), 'a private label name is only counted');
 assert(!report.includes('Check by hand'), 'the security check asks for no checks by hand: they belong to the wrap-up');
 // With no forwarding addresses or no filters, the real API may answer null instead of an empty list.
 const settings = Gmail.Users.Settings, realFilters = settings.Filters.list, realForwarding = settings.ForwardingAddresses.list;

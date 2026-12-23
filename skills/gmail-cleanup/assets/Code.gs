@@ -304,19 +304,31 @@ function printSenders_() {
   if (end) console.log(end);
 }
 
-// The owner's own labels, with their size, so the plan reuses them (an existing "Viaggi" instead of a
-// new "Travel"). Names are shown as the filter report shows them: they are the owner's own words.
-// At most 40, and their sizes only while there is time: the census comes next and must not be cut.
+// Label names printed by name: generic categories (English and Italian), every part of the name.
+// Any other name may be private ("Mamma", "Dr. Rossi") and is only counted, like people.
+const COMMON_LABELS = ['family', 'famiglia', 'work', 'lavoro', 'job alerts', 'annunci', 'applications', 'candidature',
+  'finance', 'finanza', 'bank', 'banca', 'invoices', 'fatture', 'bills', 'bollette', 'receipts', 'ricevute', 'tax', 'tasse',
+  'shopping', 'acquisti', 'orders', 'ordini', 'travel', 'viaggi', 'bookings', 'prenotazioni', 'health', 'salute',
+  'public offices', 'enti pubblici', 'accounts', 'account e servizi', 'services', 'servizi', 'offers', 'offerte',
+  'newsletter', 'newsletters', 'social', 'home', 'casa', 'car', 'auto', 'insurance', 'assicurazioni', 'school', 'scuola',
+  'university', 'università', 'personal', 'personale', 'notifications', 'notifiche', 'documents', 'documenti', 'archive', 'archivio'];
+
+// The owner's own labels with a generic name, and their size, so the plan reuses them (an existing
+// "Viaggi" instead of a new "Travel"). At most 40, and their sizes only while there is time: the
+// census comes next and must not be cut.
 function printLabels_() {
   const own = items_(Gmail.Users.Labels.list('me'), 'labels').filter(function (l) {
     return /^Label_/.test(l.id) && l.name !== ROOT && l.name.indexOf(ROOT + '/') !== 0;
   });
-  const shown = own.slice(0, 40).map(function (l) {
+  const common = own.filter(function (l) {
+    return l.name.split('/').every(function (part) { return COMMON_LABELS.indexOf(part.trim().toLowerCase()) >= 0; });
+  });
+  const shown = common.slice(0, 40).map(function (l) {
     if (timeIsUp_()) return l.name;
     return l.name + ' ' + (retry_(function () { return Gmail.Users.Labels.get('me', l.id); }).messagesTotal || 0);
   });
-  console.log('=== Your labels: ' + (own.length ? shown.join(' · ') : 'none') +
-    (own.length > shown.length ? ' · +' + (own.length - shown.length) + ' more' : ''));
+  const others = own.length - shown.length;
+  console.log('=== Your labels: ' + (own.length ? shown.concat(others ? [others + ' more, names not shown'] : []).join(' · ') : 'none'));
 }
 
 // The domain a company registered: the last two parts (spotify.com), or three when the second to last
