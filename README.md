@@ -38,7 +38,7 @@ Developers and AI tool users: go to [Install as a skill](#install-as-a-skill).
 ### If something goes wrong
 
 - **The chat refuses the file:** try another chat.
-- **The chat says it is full:** open a new chat, attach the same file again and paste the last **resume note** the chat gave you (the box that starts with "Gmail Cleanup: resume note"). You go on from where you stopped.
+- **The chat says it is full:** open a new chat, attach the same file again (also if the chat opens the new one for you, with a summary) and paste the last **resume note** the chat gave you (the box that starts with "Gmail Cleanup: resume note"). You go on from where you stopped.
 - **The chat says you reached a message limit:** free chats allow a limited number of messages. Wait a few hours and continue in the same chat. Nothing is lost: the program stays installed in your account.
 - **You see an error or don't know what to do:** copy the message into the chat, or send a screenshot.
 - **Work or school Gmail:** your administrator may block the program. In that case it cannot be used.
