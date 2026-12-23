@@ -1,58 +1,42 @@
-// FILE: Config.gs - paste it here, replacing EVERYTHING.
-// Gmail Cleanup: configuration. The assistant writes the whole file (usually twice: one for
-// the analysis, one for the cleanup). The owner replaces all of it and runs the function the
-// assistant names. Nothing in this file runs by itself: Code.gs reads it.
+// Config.gs: paste it here, replacing EVERYTHING. Code.gs reads it; nothing here runs by itself.
 //
-// Options shared by operations, filters and maintenance:
-//   label: 'Name' or 'Parent/Child'  (created if missing, with a color)
-//   archive: true                    (removes from the Inbox)
-//   markRead: true
+// Options of operations, filters and maintenance:
+//   label: 'Name' or 'Parent/Child' (created if missing, with a color)   archive: true   markRead: true
 //   important: true | false
-//   trash: true                      (never touches starred messages, nor labeled ones: the script adds
-//                                     -is:starred -has:userlabels to the query by itself)
-//   evenIfLabeled: true              (with trash: labeled messages are trashed too, starred ones still not)
-//
-// Only in operations:
-//   filter: true                     (run() also creates a filter with the same query and actions, for new mail)
-//   filter: 'query'                  (the same, with its own query: for Offers, without newer_than:30d)
-//
-// Optional, with their defaults: limit: 20000 (maximum messages per operation, against a badly
-// written query), sample: 150 (messages examined for the senders in the reports).
+//   trash: true          (never starred messages, nor labeled ones: the script adds the exclusions itself)
+//   evenIfLabeled: true  (with trash: labeled messages too, starred ones still not)
+//   filter: true         (operations only: run() also makes a filter with the same query and actions)
+//   filter: 'query'      (the same, with its own query: Offers, without newer_than:30d)
+// Word lists, usable in any query as $name, English and Italian words included:
+//   $invoices $bookings $codes $shipping $signin $security $applications $jobalerts $people
+//   e.g. '$codes older_than:7d', 'from:(google.com) -$signin', 'is:important -$people'
+// Optional: limit: 20000 (most messages per operation), sample: 150 (messages read for each report).
 
 const CONFIG = {
-  // Printed on the first line of every report: the owner checks they pasted the right file.
-  name: 'Configuration 1 of 2: analysis',
+  name: 'Configuration 1 of 2: analysis', // first line of every report: the owner checks it
 
-  // Searches run by analyze(), on top of the default ones in Code.gs (promotions, updates, social,
-  // primary, unread, important, large, codes, invoices), then the census of company senders.
-  // They change nothing.
+  // analyze(): extra searches, on top of promotions, updates, social, primary, unread, important,
+  // large, codes and invoices. They change nothing.
   searches: [
     // 'from:(linkedin.com OR indeed.com)',
   ],
 
-  // Operations run by dryRun() and run().
-  // With trash: true, dryRun() only marks the messages with the label "Gmail Cleanup/To trash"
-  // and run() trashes the marked ones. The other options are applied by run().
-  // Messages that an operation here labels are never marked to trash, unless the trash
-  // operation has evenIfLabeled: true (disposable mail: codes, shipping notices, ...).
+  // dryRun() counts them and marks what to trash; run() applies them, in this order (labels first).
+  // What an operation here labels is not trashed, unless the deletion has evenIfLabeled.
   operations: [
-    // { name: 'Finance', query: 'from:(paypal.com)', label: 'Finance', filter: true },
-    // { name: 'Offers', query: 'category:promotions newer_than:30d -is:important', label: 'Offers', archive: true, markRead: true,
-    //   filter: 'category:promotions -is:important' },
-    // { name: 'Promotions', query: 'category:promotions older_than:30d -is:important', trash: true },
-    // { name: 'Codes', query: 'subject:("verification code") older_than:7d', trash: true, evenIfLabeled: true },
+    // { name: 'Finance', query: 'from:(paypal.it) -category:promotions', label: 'Finance', archive: true, markRead: true, filter: true },
+    // { name: 'Offers', query: 'category:promotions newer_than:30d -is:important', label: 'Offers', archive: true, markRead: true, filter: 'category:promotions -is:important' },
+    // { name: 'Old promotions', query: 'category:promotions older_than:30d -is:important', trash: true },
+    // { name: 'Codes', query: '$codes older_than:7d', trash: true, evenIfLabeled: true },
   ],
 
-  // Filters with no operation of their own: they apply to incoming mail only. run() creates them.
-  // A filter that matches an operation goes in the operation, as filter: true.
+  // Filters with no operation of their own, for new mail only.
   filters: [
     // { query: 'from:(netflix.com OR spotify.com)', important: false },
-    // { query: 'from:(notification@facebookmail.com)', trash: true },
   ],
 
-  // Operations run by maintenance() on the first day of every month. run() switches it on
-  // when this list is not empty. Same format as operations, but here trash: true trashes
-  // right away, with no dry run.
+  // maintenance(), on the 1st of every month; run() turns it on when this is not empty.
+  // Here trash: true trashes right away, with no dry run.
   maintenance: [
     // { name: 'Old offers', query: 'label:offers older_than:30d', trash: true, evenIfLabeled: true },
   ],

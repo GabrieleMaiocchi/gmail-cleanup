@@ -11,7 +11,10 @@ Developers and AI tool users: go to [Install as a skill](#install-as-a-skill).
 **You need:** a computer (not a phone), your Gmail account and about 1 hour.
 
 1. **Download the instructions.** Click [gmail-cleanup-all-in-one.md](https://github.com/GabrieleMaiocchi/gmail-cleanup/releases/latest/download/gmail-cleanup-all-in-one.md). The file goes to your Downloads folder. You don't need to open it.
-2. **Open an AI chat** in your browser: [ChatGPT](https://chatgpt.com), [Gemini](https://gemini.google.com) (it works with your Google account) or [Claude](https://claude.ai). The free version is enough. ChatGPT and Claude may ask you to create a free account.
+2. **Open an AI chat** in your browser. The free version is enough.
+   - **[Gemini](https://gemini.google.com), recommended:** it works with your Google account and its free version has room for the whole cleanup.
+   - [Claude](https://claude.ai): the free version allows few messages, so you may have to wait a few hours halfway.
+   - [ChatGPT](https://chatgpt.com): the free version has little memory, so the chat may fill up halfway and you go on in a new chat (see below).
 3. **Attach the file.** In the box where you write, click **+** or the paperclip, then choose the file from your Downloads folder.
 4. **Write this message and send it:** `Follow these instructions to clean up my Gmail`
 5. **Do what the chat tells you, one step at a time.** It asks a few questions about your mail, then tells you exactly what to click and what to copy and paste.
@@ -35,6 +38,7 @@ Developers and AI tool users: go to [Install as a skill](#install-as-a-skill).
 ### If something goes wrong
 
 - **The chat refuses the file:** try another chat.
+- **The chat says it is full:** open a new chat, attach the same file again and paste the last **resume note** the chat gave you (the box that starts with "Gmail Cleanup: resume note"). You go on from where you stopped.
 - **The chat says you reached a message limit:** free chats allow a limited number of messages. Wait a few hours and continue in the same chat. Nothing is lost: the program stays installed in your account.
 - **You see an error or don't know what to do:** copy the message into the chat, or send a screenshot.
 - **Work or school Gmail:** your administrator may block the program. In that case it cannot be used.

@@ -149,6 +149,8 @@ assert(report.includes('=== category:promotions') && report.includes('=== paypal
 assert(report.includes('=== Company senders: 0 found'), 'analyze ends with the sender census');
 assert.strictEqual(report.split('=== category:social').length, 2, 'a repeated search runs once');
 assert(report.includes('people at gmail.com 3') && !report.includes('mum@') && !report.includes('Private'), 'people only counted');
+assert(/=== Your labels: .*Finance \d+/.test(report) && !/Your labels:.*Gmail Cleanup/.test(report), 'the owner\'s labels, without the service ones');
+assert(!report.includes('Check by hand'), 'the security check asks for no checks by hand: they belong to the wrap-up');
 // With no forwarding addresses or no filters, the real API may answer null instead of an empty list.
 const settings = Gmail.Users.Settings, realFilters = settings.Filters.list, realForwarding = settings.ForwardingAddresses.list;
 settings.Filters.list = () => null; settings.ForwardingAddresses.list = () => null;
@@ -233,4 +235,22 @@ assert.throws(() => printSample_(['p6']), /Quota exceeded/, 'gives up after abou
 Gmail.Users.Messages.get = () => { throw new Error('Not Found'); }; slept = 0; delete headersById.p7;
 assert.throws(() => printSample_(['p7']), /Not Found/); assert.strictEqual(slept, 0, 'other errors are not retried');
 Gmail.Users.Messages.get = realGet;
+// Word lists: $name becomes the full search everywhere a query is written, filters included.
+CONFIG.operations = [{ name: 'Codes', query: '$codes older_than:7d', trash: true },
+  { name: 'Accounts', query: 'from:(google.com)', label: 'Accounts', filter: 'from:(google.com) -$signin' },
+  { name: 'Importance', query: 'is:important -$people', important: false }];
+const words = config_();
+assert(words.operations[0].query.startsWith('subject:("verification code"') && words.operations[0].query.endsWith(' older_than:7d'), '$codes expanded');
+assert(filters_(words)[0].query.includes('-subject:("new sign-in"') && !filters_(words)[0].query.includes('$'), 'filter string expanded');
+assert(words.operations[2].query.includes('-from:(gmail.com OR') && words.operations[2].query.includes('web.de'), '-$people');
+assert.strictEqual(CONFIG.operations[0].query, '$codes older_than:7d', 'CONFIG itself unchanged');
+CONFIG.operations = [{ name: 'Typo', query: '$cods', trash: true }];
+assert.throws(() => config_(), /Unknown word list \$cods in "Typo"/, 'an unknown list stops everything');
+assert.throws(() => dryRun(), /Unknown word list/, 'before any change');
+// A query that finds nothing is pointed out in the dry run: usually a wrong address.
+CONFIG.operations = [{ name: 'Empty', query: 'nothing-like-this', label: 'Empty' }];
+CONFIG.operations.push({ name: 'No invitations', query: 'nothing-like-this', trash: true });
+out = []; dryRun();
+assert(out.join('\n').includes('=== Empty (modify): 0 messages - NOTHING FOUND'), 'empty label flagged');
+assert(out.join('\n').includes('=== No invitations (trash): 0 messages\n'), 'an empty deletion is normal');
 process.stdout.write('ALL CHECKS PASSED\n');
