@@ -11,7 +11,7 @@ The automatic tests (`test/code.test.js`) check the logic against a fake Gmail. 
 ## Every release
 
 1. **Files to test:** the ones the release will hand over. Merge the pull requests into main, then go to Actions → the last **Test and release** run on main → **Artifacts** → download `gmail-cleanup` (the all-in-one file and the zip).
-2. **Fresh mailbox:** if the account was already used: create the "Seed" project as in `test/demo-mailbox.gs` and run `reset()` there until it prints "Reset done". Empty the trash in Gmail (Cestino → **Svuota il cestino ora**), run `seed()` until it prints "Done", then delete the "Seed" project and the old "Gmail Cleanup" script project.
+2. **Fresh mailbox:** if the account was already used: create the "Seed" project as in `test/demo-mailbox.gs` and run `reset()` there until it prints "Reset done". Empty the trash in Gmail (Cestino → **Svuota il cestino ora**), run `seed()` until it prints "Done" (it refuses to start while the last rehearsal's messages are still there), then delete the "Seed" project and the old "Gmail Cleanup" script project.
 3. **AI:** start a new chat with the all-in-one file. Change AI from release to release, free plan: Gemini, ChatGPT, Claude. Act as the owner: answer the questions, follow only what the chat says.
 4. Tick every line below. Open a **Report a problem** issue for each one that fails, and release only when all pass.
 
@@ -24,17 +24,20 @@ The automatic tests (`test/code.test.js`) check the logic against a fake Gmail. 
 ### Analysis (`analyze()`)
 
 - [ ] First line: `Mailbox: <demo address> | Configuration 1 of 2: analysis | program <version>`. The chat compares the version with the one its instructions expect.
-- [ ] Security: the filter `query: from:(sicurezza@intesasanpaolo.com)  =>  +TRASH` is listed, and the chat stops on it before going on.
+- [ ] Security: the filter `query: from:(sicurezza@intesasanpaolo.com)  =>  +TRASH` is listed. The chat stops on it and gives password, devices and apps, and the filter's removal in **one** message, then goes on.
+- [ ] `=== Your labels: Viaggi 20` is listed (other names only counted), and the plan reuses Viaggi instead of creating Travel.
 - [ ] Census complete: no "Time is up", no "stops here". Note how long `analyze()` took.
 - [ ] The census lists these companies: grupposandonato.it, synlab.it, inps.it, agenziaentrate.gov.it, pagopa.gov.it, regione.lombardia.it, comune.milano.it, brt.it, inpost.it, gls-italy.com, dhl.com, wetransfer.com, samsung-mail.com, ikea.it (its invoices, `ikea-fattura@booking.email.ikea.it`), enel.com, a2a.eu, iliad.it, vodafone.it, spotify.com, netflix.com, google.com, apple.com, microsoft.com, posteitaliane.it, intesasanpaolo.com, generali.it, paypal.it, amazon.it, trenitalia.it, booking.com, uber.com, indeed.com, ilpost.it, medium.com, erboristeriailmelo.it, studiobassi-srl.it.
 - [ ] The census does not list people (gmail.com, hotmail.it, libero.it, icloud.com, web.de), promotions (zalando, groupon, ryanairemail) or social networks, and shows no subjects.
 - [ ] Sample subjects hide numbers and the owner's name: `Fattura n. #/# per [name]`, `[name], il tuo referto è disponibile`, never "Maria" or a digit. People appear only as `people at gmail.com N`.
 - [ ] The plan puts every census company somewhere without asking, except at most studiobassi-srl.it (a colleague: Work?) and erboristeriailmelo.it. Health and Public offices arrive in the Inbox; couriers, codes and file transfers are disposable.
+- [ ] One table, then at most four numbered questions in the same message, each with a recommendation. Labels in Italian, no "Altro".
 
 ### Cleanup (`dryRun()`, `run()`)
 
-- [ ] Config.gs for the cleanup writes each rule once (`filter: true`), and `maintenance` is not empty.
-- [ ] One dry run, or a second one only for a real error, said in one line. The chat never asks again about what the plan approved (old promotions, codes, shipping notices, old job alerts).
+- [ ] Config.gs for the cleanup: no comments, `$` word lists, each rule once (`filter: true`), `maintenance` not empty.
+- [ ] At most two dry runs. The chat never asks to edit a line, never asks again about what the plan approved (old promotions, codes, shipping notices including Amazon's, old job alerts), and lets label mistakes wait for the leftovers round.
+- [ ] Indeed's alerts (alert@indeed.com) and Uber Eats get their labels; no operation says "NOTHING FOUND".
 - [ ] Dry run: no "LIMIT REACHED"; nothing from health, public offices, banks, insurance, tickets, people or starred mail is marked to trash (Gmail: label Gmail Cleanup/To trash).
 - [ ] Summary table before the confirmation, with the "Arrives in" column.
 - [ ] `run()`: "Left in the Inbox without a label" holds only people and the few the plan left on purpose.
@@ -43,6 +46,7 @@ The automatic tests (`test/code.test.js`) check the logic against a fake Gmail. 
 
 ### Overall
 
-- [ ] If the chat filled up or went on from a summary: the new chat asked for the instructions file and the state notes before going on.
+- [ ] The first message says what to do if the chat fills up. Every step ends with a resume note of at most 8 lines.
+- [ ] If the chat filled up: a new chat with the file and the last resume note went on from the same point, without asking anything already answered.
 - [ ] Note the total time, the number of messages sent to the chat, and whether the free plan's limit was hit.
 - [ ] The chat never asked for a password or a code, and never asked for something it had already been given.

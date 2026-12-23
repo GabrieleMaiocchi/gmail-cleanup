@@ -34,10 +34,36 @@ const START = Date.now();
 const MAX_TIME = 4.5 * 60 * 1000; // Apps Script stops scripts after 6 minutes
 
 // The most common personal mail providers, as a search: the sender census skips them, so it only
-// finds companies.
-const PERSONAL_QUERY = '-from:(gmail.com OR googlemail.com OR outlook.com OR outlook.it OR hotmail.com OR hotmail.it OR ' +
-  'live.com OR live.it OR icloud.com OR me.com OR yahoo.com OR yahoo.it OR libero.it OR alice.it OR tim.it OR ' +
-  'virgilio.it OR tiscali.it OR proton.me OR protonmail.com OR gmx.com OR aol.com)';
+// finds companies. Config.gs writes it as $people (importance: -$people keeps people important).
+const PEOPLE = 'from:(gmail.com OR googlemail.com OR outlook.com OR outlook.it OR hotmail.com OR hotmail.it OR ' +
+  'live.com OR live.it OR msn.com OR icloud.com OR me.com OR mac.com OR yahoo.com OR yahoo.it OR ymail.com OR ' +
+  'libero.it OR alice.it OR tim.it OR tin.it OR virgilio.it OR tiscali.it OR fastwebnet.it OR inwind.it OR email.it OR ' +
+  'proton.me OR protonmail.com OR pm.me OR gmx.com OR gmx.net OR gmx.de OR web.de OR aol.com)';
+const PERSONAL_QUERY = '-' + PEOPLE;
+
+// Word lists Config.gs can use as $name inside any query: '$codes older_than:7d', '-$signin'.
+// They hold the English and Italian words tested on real mailboxes, so the assistant writes a short
+// name instead of the whole list, and the configuration pasted in the chat stays short. For another
+// language the assistant adds its words: '($codes OR subject:("código de verificación"))'.
+const WORDS = {
+  invoices: 'subject:(invoice OR receipt OR "credit note" OR fattura OR fatture OR ricevuta OR "nota di credito")',
+  bookings: 'subject:(ticket OR booking OR reservation OR confirmation OR "check-in" OR boarding OR itinerary OR refund OR ' +
+    'cancellation OR biglietto OR prenotazione OR conferma OR imbarco OR itinerario OR rimborso OR cancellazione OR annullamento OR PNR)',
+  codes: 'subject:("verification code" OR "security code" OR "sign-in code" OR "login code" OR OTP OR "one-time" OR ' +
+    '"codice di verifica" OR "codice di accesso" OR "codice di sicurezza")',
+  shipping: 'subject:(shipped OR shipment OR "out for delivery" OR delivered OR tracking OR parcel OR spedito OR spedizione OR ' +
+    '"in consegna" OR consegnato OR pacco OR tracciamento)',
+  signin: 'subject:("new sign-in" OR "security alert" OR "new login" OR "new device" OR "nuovo accesso" OR ' +
+    '"avviso di sicurezza" OR "accesso effettuato")',
+  security: 'subject:(password OR security OR "sign-in" OR code OR sicurezza OR accesso OR codice)',
+  applications: 'subject:("application received" OR "job application" OR "your application" OR "thank you for applying" OR ' +
+    'candidatura OR "percorso di selezione")',
+  // Alert addresses, not whole domains: indeedapply@indeed.com confirms applications. Some of these
+  // senders also confirm applications, so deletions write '$jobalerts -$applications'.
+  jobalerts: 'from:(jobalerts-noreply@linkedin.com OR jobs-noreply@linkedin.com OR jobs-listings@linkedin.com OR ' +
+    'alert@indeed.com OR match.indeed.com OR infojobs.it OR glassdoor.com)',
+  people: PEOPLE,
+};
 
 // Searches analyze() always runs. CONFIG.searches only adds to them.
 const DEFAULT_SEARCHES = [
@@ -75,17 +101,18 @@ function analyze() {
   printCounts_('Before');
   const config = config_();
   for (const query of config.searches) {
-    if (timeIsUp_()) return console.log('\nTime is up: run analyze() again with fewer searches.');
+    if (timeIsUp_()) return console.log('Time is up: run analyze() again with fewer searches.');
     printSearch_(query, query, config.sample);
   }
-  console.log('\n');
   checkSecurity_();
+  printLabels_();
   printSenders_();
 }
 
 // Changes nothing: the census alone, for when analyze() ran out of time before finishing it.
 function senders() {
   printHeader_();
+  printLabels_();
   printSenders_();
 }
 
@@ -121,13 +148,16 @@ function dryRun() {
   config.operations.forEach(function (op, i) {
     const ids = op.trash ? marked[i] : found[i];
     const kept = found[i].length - ids.length;
-    console.log('\n=== ' + op.name + (op.trash ? ' (trash)' : ' (modify)') + ': ' + ids.length + ' messages' +
+    console.log('=== ' + op.name + (op.trash ? ' (trash)' : ' (modify)') + ': ' + ids.length + ' messages' +
       (kept ? ' (' + kept + ' more kept because they get a label)' : '') +
-      (found[i].length >= config.limit ? ' - LIMIT REACHED, check the query' : ''));
+      (found[i].length >= config.limit ? ' - LIMIT REACHED, check the query' : '') +
+      // A label that finds nothing is often a wrong sender (indeed.com written as match.indeed.com),
+      // but it can be right (no trips this month); a deletion that finds nothing is normal.
+      (found[i].length || !op.label ? '' : ' - NOTHING FOUND: if the census listed this sender, check the query'));
     printSample_(ids.slice(0, config.sample));
   });
-  if (timeIsUp_()) console.log('\nTime ran out while printing samples: some are missing, but every operation was counted and marked.');
-  console.log('\nDry run finished. Nothing was deleted. The messages to trash have the label "' + TO_TRASH +
+  if (timeIsUp_()) console.log('Time ran out while printing samples: some are missing, but every operation was counted and marked.');
+  console.log('Dry run finished. Nothing was deleted. The messages to trash have the label "' + TO_TRASH +
     '": to keep one, star it.');
 }
 
@@ -264,7 +294,7 @@ function printSenders_() {
     });
   });
   const mains = Object.keys(found).sort(function (a, b) { return counts[b] - counts[a]; });
-  console.log('\n=== Company senders: ' + mains.length + ' found (promotions, social networks and people left out)');
+  console.log('=== Company senders: ' + mains.length + ' found (promotions, social networks and people left out)');
   // Only addresses and domains: a subject from a hospital or a bank can say too much.
   mains.forEach(function (main) {
     const users = found[main].users;
@@ -272,6 +302,33 @@ function printSenders_() {
     console.log(main + ' ' + (counts[main] || '?') + ' (' + names.join(', ') + ')');
   });
   if (end) console.log(end);
+}
+
+// Label names printed by name: generic categories (English and Italian), every part of the name.
+// Any other name may be private ("Mamma", "Dr. Rossi") and is only counted, like people.
+const COMMON_LABELS = ['family', 'famiglia', 'work', 'lavoro', 'job alerts', 'annunci', 'applications', 'candidature',
+  'finance', 'finanza', 'bank', 'banca', 'invoices', 'fatture', 'bills', 'bollette', 'receipts', 'ricevute', 'tax', 'tasse',
+  'shopping', 'acquisti', 'orders', 'ordini', 'travel', 'viaggi', 'bookings', 'prenotazioni', 'health', 'salute',
+  'public offices', 'enti pubblici', 'accounts', 'account e servizi', 'services', 'servizi', 'offers', 'offerte',
+  'newsletter', 'newsletters', 'social', 'home', 'casa', 'car', 'auto', 'insurance', 'assicurazioni', 'school', 'scuola',
+  'university', 'università', 'personal', 'personale', 'notifications', 'notifiche', 'documents', 'documenti', 'archive', 'archivio'];
+
+// The owner's own labels with a generic name, and their size, so the plan reuses them (an existing
+// "Viaggi" instead of a new "Travel"). At most 40, and their sizes only while there is time: the
+// census comes next and must not be cut.
+function printLabels_() {
+  const own = items_(Gmail.Users.Labels.list('me'), 'labels').filter(function (l) {
+    return /^Label_/.test(l.id) && l.name !== ROOT && l.name.indexOf(ROOT + '/') !== 0;
+  });
+  const common = own.filter(function (l) {
+    return l.name.split('/').every(function (part) { return COMMON_LABELS.indexOf(part.trim().toLowerCase()) >= 0; });
+  });
+  const shown = common.slice(0, 40).map(function (l) {
+    if (timeIsUp_()) return l.name;
+    return l.name + ' ' + (retry_(function () { return Gmail.Users.Labels.get('me', l.id); }).messagesTotal || 0);
+  });
+  const others = own.length - shown.length;
+  console.log('=== Your labels: ' + (own.length ? shown.concat(others ? [others + ' more, names not shown'] : []).join(' · ') : 'none'));
 }
 
 // The domain a company registered: the last two parts (spotify.com), or three when the second to last
@@ -287,7 +344,7 @@ function printSearch_(title, query, sample) {
   const inTrash = /\bin:(trash|spam)\b/.test(query); // the API skips trash and spam unless asked
   // resultSizeEstimate is Gmail's own estimate: fast, but only approximate.
   const estimate = (retry_(function () { return Gmail.Users.Messages.list('me', { q: query, maxResults: 1, includeSpamTrash: inTrash }); }) || {}).resultSizeEstimate || 0;
-  console.log('\n=== ' + title + ': about ' + estimate + ' messages');
+  console.log('=== ' + title + ': about ' + estimate + ' messages');
   printSample_(findMessages_(query, sample, null, inTrash));
 }
 
@@ -299,11 +356,11 @@ function checkSecurity_() {
   const addresses = items_(Gmail.Users.Settings.ForwardingAddresses.list('me'), 'forwardingAddresses');
   addresses.forEach(function (a) { console.log('Registered forwarding address: ' + a.forwardingEmail + ' (' + a.verificationStatus + ')'); });
 
-  console.log('\n=== POP and IMAP');
+  console.log('=== POP and IMAP');
   console.log('POP: ' + Gmail.Users.Settings.getPop('me').accessWindow);
   console.log('IMAP: ' + (Gmail.Users.Settings.getImap('me').enabled ? 'on' : 'off'));
 
-  console.log('\n=== Existing filters');
+  console.log('=== Existing filters');
   // Filters refer to labels by ID: build an ID -> name map so the report is readable.
   const names = {};
   items_(Gmail.Users.Labels.list('me'), 'labels').forEach(function (l) { names[l.id] = l.name; });
@@ -320,7 +377,6 @@ function checkSecurity_() {
     ].filter(Boolean).join(' ');
     console.log('- ' + criteria + '  =>  ' + actions);
   });
-  console.log('\nCheck by hand: delegates (Settings > Accounts and Import), 2-Step Verification, devices and connected apps.');
 }
 
 // Every filter to create: those in CONFIG.filters, plus one for each operation with filter set.
@@ -358,10 +414,30 @@ function enableMaintenance_() {
 // ---------- Helpers ----------
 
 // CONFIG with the defaults filled in, so Config.gs holds only what is specific to this mailbox.
+// The $name word lists are expanded here, so every function sees the full Gmail query.
 function config_() {
   const config = Object.assign({ limit: 20000, sample: 150, operations: [], filters: [], maintenance: [] }, CONFIG);
-  config.searches = DEFAULT_SEARCHES.concat((CONFIG.searches || []).filter(function (s) { return DEFAULT_SEARCHES.indexOf(s) < 0; }));
+  const searches = (CONFIG.searches || []).map(function (s) { return words_(s, s); });
+  config.searches = DEFAULT_SEARCHES.concat(searches.filter(function (s) { return DEFAULT_SEARCHES.indexOf(s) < 0; }));
+  ['operations', 'filters', 'maintenance'].forEach(function (key) {
+    config[key] = config[key].map(function (o) {
+      const copy = Object.assign({}, o);
+      if (typeof copy.query === 'string') copy.query = words_(copy.query, copy.name || copy.query);
+      if (typeof copy.filter === 'string') copy.filter = words_(copy.filter, copy.name || copy.filter);
+      return copy;
+    });
+  });
   return config;
+}
+
+// '$codes older_than:7d' -> 'subject:(...) older_than:7d'. An unknown name stops everything before
+// any change, with the names that exist: a typo must not become a search for the word itself.
+// Only lowercase names are lists: a literal $ is written before a capital or a digit ("$USD", "$5").
+function words_(query, where) {
+  return query.replace(/\$([a-z]+)/g, function (all, name) {
+    if (!Object.prototype.hasOwnProperty.call(WORDS, name)) throw new Error('Unknown word list ' + all + ' in "' + where + '". The lists are: $' + Object.keys(WORDS).join(', $') + '.');
+    return WORDS[name];
+  });
 }
 
 // Every deletion skips starred messages, and labeled ones unless evenIfLabeled. Added here,
@@ -511,7 +587,7 @@ function printSample_(ids) {
       const user = address.slice(0, at);
       d.users[user] = (d.users[user] || 0) + 1;
       const subject = headers.subject || '(no subject)';
-      if (subjects.length < 5 && subjects.indexOf(subject) < 0) subjects.push(subject);
+      if (subjects.length < 3 && subjects.indexOf(subject) < 0) subjects.push(subject);
     }
     examined++;
   }
@@ -520,7 +596,7 @@ function printSample_(ids) {
   const counts = {};
   Object.keys(domains).forEach(function (k) { counts[k] = domains[k].count; });
   const keys = byCount(counts);
-  const list = keys.slice(0, 15).map(function (k) {
+  const list = keys.slice(0, 10).map(function (k) {
     const users = domains[k].users;
     const names = byCount(users);
     if (names.length === 1) return names[0] + '@' + k + ' ' + counts[k];
@@ -528,7 +604,7 @@ function printSample_(ids) {
     return k + ' ' + counts[k] + ' (' + names.slice(0, 3).map(function (u) { return u + ' ' + users[u]; }).join(', ') +
       (names.length > 3 ? ', +' + (names.length - 3) : '') + ')';
   });
-  console.log('Senders (' + examined + ' examined): ' + list.join(' · ') + (keys.length > 15 ? ' · +' + (keys.length - 15) + ' more' : ''));
+  console.log('Senders (' + examined + ' examined): ' + list.join(' · ') + (keys.length > 10 ? ' · +' + (keys.length - 10) + ' more' : ''));
   // Cleaned only now, when every message examined has taught the owner's name.
   const shown = subjects.map(function (s) {
     const clean = privateSubject_(s);
