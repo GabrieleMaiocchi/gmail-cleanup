@@ -24,7 +24,7 @@
 // The release this copy comes from, printed on the first line of every report: the assistant checks it
 // against the version its instructions expect. "main" is a copy of the latest code, not of a release.
 // The release workflow writes the number here; never change it by hand.
-const VERSION = 'main';
+const VERSION = 'v1.0.5';
 
 // Service labels: used by the script to remember what it marked and what it trashed.
 const ROOT = 'Gmail Cleanup';

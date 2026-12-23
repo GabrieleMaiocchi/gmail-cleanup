@@ -44,7 +44,7 @@ Three files, one at a time. The assistant gives you two of them in the chat: cop
 The new project already has a file called **Code.gs**. Its name follows the language of your Google account (Italian: **Codice.gs**): wherever these steps say Code.gs, click that file.
 
 1. On the left, click **appsscript.json**. Click in the code, press **Ctrl+A** (Mac: Cmd+A), then **Ctrl+V** to paste.
-2. Open the program's page in a new tab: **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/main/skills/gmail-cleanup/assets/Code.gs**. It is plain text: press **Ctrl+A**, then **Ctrl+C**. Back in the script, click **Code.gs**, click in the code, **Ctrl+A**, **Ctrl+V**.
+2. Open the program's page in a new tab: **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/v1.0.5/skills/gmail-cleanup/assets/Code.gs**. It is plain text: press **Ctrl+A**, then **Ctrl+C**. Back in the script, click **Code.gs**, click in the code, **Ctrl+A**, **Ctrl+V**.
 3. Click **+** next to **Files** (**File**) → **Script**, type **Config**, press Enter. Press Ctrl+A in the new file and paste.
 4. Press **Ctrl+S** to save.
 

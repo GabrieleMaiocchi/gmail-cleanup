@@ -52,7 +52,7 @@ Permissions: `gmail.modify`, `gmail.settings.basic`, `script.scriptapp`. Never a
 
 | File | Purpose |
 |---|---|
-| `assets/Code.gs` | the script, never edited. The owner copies it from **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/main/skills/gmail-cleanup/assets/Code.gs** (plain text: Ctrl+A, Ctrl+C). Paste it in the chat only if the link does not open |
+| `assets/Code.gs` | the script, never edited. The owner copies it from **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/v1.0.5/skills/gmail-cleanup/assets/Code.gs** (plain text: Ctrl+A, Ctrl+C). Paste it in the chat only if the link does not open |
 | `assets/Config.gs` | configuration template, with every option. The assistant rewrites it **in full**, with a new `name`, every time |
 | `assets/appsscript.json` | manifest, handed over as is except `timeZone`: the owner's IANA time zone (`Europe/Rome`) |
 | `references/installation.md` | the owner's steps, privacy included, translated |
@@ -63,7 +63,7 @@ Permissions: `gmail.modify`, `gmail.settings.basic`, `script.scriptapp`. Never a
 
 ## Script functions
 
-**These instructions go with `program main`.** Every function that reads `CONFIG` prints `Mailbox: <address> | <configuration name> | program <version>` first. If the version is another one, or missing, the owner copies `Code.gs` again from the link (installation step 2.2), saves and runs the same function again: another version may work differently.
+**These instructions go with `program v1.0.5`.** Every function that reads `CONFIG` prints `Mailbox: <address> | <configuration name> | program <version>` first. If the version is another one, or missing, the owner copies `Code.gs` again from the link (installation step 2.2), saves and runs the same function again: another version may work differently.
 
 | Function | What it does |
 |---|---|
