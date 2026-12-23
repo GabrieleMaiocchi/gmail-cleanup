@@ -94,7 +94,7 @@ With a Gmail connector, use it for checks: after `dryRun()`, `label:gmail-cleanu
 |---|---|
 | `analyze()` | changes nothing. Counts, the built-in searches and `CONFIG.searches` (count, senders, 3 subjects with numbers and the owner's name hidden), the security check, **the owner's labels**, then the **census**: every company outside promotions and social networks, by main domain, with its count |
 | `senders()` | the census alone, when `analyze()` ends with "Time is up: run senders()" |
-| `dryRun()` | count and sample per operation; marks deletions with `Gmail Cleanup/To trash`, deletes nothing. "NOTHING FOUND" on a label means a wrong query |
+| `dryRun()` | count and sample per operation; marks deletions with `Gmail Cleanup/To trash`, deletes nothing. "NOTHING FOUND" on a label: a wrong query if the census listed that sender |
 | `run()` | refuses if the operations changed since the last `dryRun()`. Applies them, trashes what is marked and not starred, creates the filters, turns on maintenance, prints "After" and what is **left in the Inbox without a label** |
 | `undo()` | restores everything trashed since the last `finish()` |
 | `finish()` | deletes the service labels; `undo()` stops working, the trash keeps everything 30 days |
@@ -156,7 +156,7 @@ One configuration (`name: 'Configuration 2 of 2: cleanup'`) with the whole plan,
 1. Hand over `Config.gs`; the owner runs `dryRun()`.
 2. **Read the dry run once, completely,** and fix everything in **one round**:
    - **errors that block `run()`:** a deletion that takes something the owner wants (a bank among promotions), "LIMIT REACHED";
-   - **errors fixed in the same round, if there is one:** a label with "NOTHING FOUND", a census company in no operation or in the wrong label (food delivery in Travel), a sender written differently from the census.
+   - **errors fixed in the same round, if there is one:** a label with "NOTHING FOUND" whose sender is in the census, a census company in no operation or in the wrong label (food delivery in Travel), a sender written differently from the census.
    - **Not errors:** what is trashed by design (codes, shipping notices including shops', old job alerts, adverts that say "free shipping").
 3. If something blocks: one line on what changed, the full file, `dryRun()` again. That is the last dry run. With nothing blocking, go on: label mistakes are fixed in the leftovers round.
 4. **The summary table**, and: in Gmail, label `Gmail Cleanup/To trash`, **star** what to keep.

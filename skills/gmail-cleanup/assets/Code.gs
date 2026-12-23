@@ -58,8 +58,10 @@ const WORDS = {
   security: 'subject:(password OR security OR "sign-in" OR code OR sicurezza OR accesso OR codice)',
   applications: 'subject:("application received" OR "job application" OR "your application" OR "thank you for applying" OR ' +
     'candidatura OR "percorso di selezione")',
-  jobalerts: 'from:(jobalerts-noreply@linkedin.com OR jobs-noreply@linkedin.com OR jobs-listings@linkedin.com OR indeed.com OR ' +
-    'infojobs.it OR glassdoor.com)',
+  // Alert addresses, not whole domains: indeedapply@indeed.com confirms applications. Some of these
+  // senders also confirm applications, so deletions write '$jobalerts -$applications'.
+  jobalerts: 'from:(jobalerts-noreply@linkedin.com OR jobs-noreply@linkedin.com OR jobs-listings@linkedin.com OR ' +
+    'alert@indeed.com OR match.indeed.com OR infojobs.it OR glassdoor.com)',
   people: PEOPLE,
 };
 
@@ -110,6 +112,7 @@ function analyze() {
 // Changes nothing: the census alone, for when analyze() ran out of time before finishing it.
 function senders() {
   printHeader_();
+  printLabels_();
   printSenders_();
 }
 
@@ -148,9 +151,9 @@ function dryRun() {
     console.log('=== ' + op.name + (op.trash ? ' (trash)' : ' (modify)') + ': ' + ids.length + ' messages' +
       (kept ? ' (' + kept + ' more kept because they get a label)' : '') +
       (found[i].length >= config.limit ? ' - LIMIT REACHED, check the query' : '') +
-      // A label that finds nothing is a wrong sender (alert@indeed.com written as match.indeed.com);
-      // a deletion that finds nothing is normal (no old invitations).
-      (found[i].length || !op.label ? '' : ' - NOTHING FOUND, check the query'));
+      // A label that finds nothing is often a wrong sender (indeed.com written as match.indeed.com),
+      // but it can be right (no trips this month); a deletion that finds nothing is normal.
+      (found[i].length || !op.label ? '' : ' - NOTHING FOUND: if the census listed this sender, check the query'));
     printSample_(ids.slice(0, config.sample));
   });
   if (timeIsUp_()) console.log('Time ran out while printing samples: some are missing, but every operation was counted and marked.');
@@ -303,13 +306,17 @@ function printSenders_() {
 
 // The owner's own labels, with their size, so the plan reuses them (an existing "Viaggi" instead of a
 // new "Travel"). Names are shown as the filter report shows them: they are the owner's own words.
+// At most 40, and their sizes only while there is time: the census comes next and must not be cut.
 function printLabels_() {
   const own = items_(Gmail.Users.Labels.list('me'), 'labels').filter(function (l) {
     return /^Label_/.test(l.id) && l.name !== ROOT && l.name.indexOf(ROOT + '/') !== 0;
   });
-  console.log('=== Your labels: ' + (own.length ? own.map(function (l) {
+  const shown = own.slice(0, 40).map(function (l) {
+    if (timeIsUp_()) return l.name;
     return l.name + ' ' + (retry_(function () { return Gmail.Users.Labels.get('me', l.id); }).messagesTotal || 0);
-  }).join(' · ') : 'none'));
+  });
+  console.log('=== Your labels: ' + (own.length ? shown.join(' · ') : 'none') +
+    (own.length > shown.length ? ' · +' + (own.length - shown.length) + ' more' : ''));
 }
 
 // The domain a company registered: the last two parts (spotify.com), or three when the second to last
@@ -413,9 +420,10 @@ function config_() {
 
 // '$codes older_than:7d' -> 'subject:(...) older_than:7d'. An unknown name stops everything before
 // any change, with the names that exist: a typo must not become a search for the word itself.
+// Only lowercase names are lists: a literal $ is written before a capital or a digit ("$USD", "$5").
 function words_(query, where) {
-  return query.replace(/\$([a-z]+)/gi, function (all, name) {
-    if (!WORDS[name]) throw new Error('Unknown word list ' + all + ' in "' + where + '". The lists are: $' + Object.keys(WORDS).join(', $') + '.');
+  return query.replace(/\$([a-z]+)/g, function (all, name) {
+    if (!Object.prototype.hasOwnProperty.call(WORDS, name)) throw new Error('Unknown word list ' + all + ' in "' + where + '". The lists are: $' + Object.keys(WORDS).join(', $') + '.');
     return WORDS[name];
   });
 }

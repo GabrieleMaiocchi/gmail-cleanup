@@ -24,7 +24,7 @@ Templates: fill `<...>` with the senders of the census (`senders.md`). `$name` i
 | Public offices | `from:(<pensions, tax office, region, town hall, pagopa>) -category:promotions` | Inbox |
 | Accounts and services | `from:(<online accounts, subscriptions, phone, energy>) -category:promotions -$signin` | label only |
 | Work/Job alerts | `$jobalerts -$applications` | label only |
-| Work/Applications | `$applications -$jobalerts` | Inbox |
+| Work/Applications | `$applications -from:jobalerts-noreply@linkedin.com` | Inbox |
 | Newsletters (kept) | `from:(<the newsletters the owner reads>)` | label only |
 
 A shop or a local sender writing in Primary (a herbalist's news, a gym) goes into its genre's label or an explicit deletion. Never a catch-all label ("Other", "Altro"): what has no genre stays as it is.
@@ -39,17 +39,17 @@ A shop or a local sender writing in Primary (a herbalist's news, a gym) goes int
 | Updates: noise | `category:updates from:(<noise senders>)` | trash |
 | Updates: the rest (full path) | `category:updates -is:important -from:(<transactional and kept, all domains>)` | trash |
 | Social | `category:social -is:important -$security -$jobalerts` | trash |
-| Old job alerts | `$jobalerts older_than:1m` | trash, `evenIfLabeled` |
+| Old job alerts | `$jobalerts -$applications older_than:1m` | trash, `evenIfLabeled` |
 | Leftover newsletters | `from:(<list>)` | trash, `filter: true` |
 
 ## Disposable mail
 
-All `trash: true, evenIfLabeled: true`: only starred messages are kept.
+All `trash: true, evenIfLabeled: true`: only starred messages are kept, and invoices because every query excludes them (`-label:<invoices label> -$invoices`: the label does not exist yet during the first dry run).
 
 | Type | Query |
 |---|---|
-| Codes | `$codes older_than:7d` |
-| Shipping | `($shipping OR from:(<couriers in the census>)) older_than:1m -category:promotions -$invoices` |
+| Codes | `$codes older_than:7d -label:<invoices label> -$invoices` |
+| Shipping | `($shipping OR from:(<couriers in the census>)) older_than:1m -category:promotions -label:<invoices label> -$invoices` |
 | File transfers | `from:(wetransfer.com OR <others found>) older_than:1m` |
 | Sign-in alerts | `$signin older_than:3m` |
 | Past invitations | `filename:invite.ics older_than:1m` |

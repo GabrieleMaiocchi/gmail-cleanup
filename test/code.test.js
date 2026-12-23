@@ -248,6 +248,10 @@ assert.strictEqual(CONFIG.operations[0].query, '$codes older_than:7d', 'CONFIG i
 CONFIG.operations = [{ name: 'Typo', query: '$cods', trash: true }];
 assert.throws(() => config_(), /Unknown word list \$cods in "Typo"/, 'an unknown list stops everything');
 assert.throws(() => dryRun(), /Unknown word list/, 'before any change');
+CONFIG.operations = [{ name: 'Proto', query: '$constructor', trash: true }];
+assert.throws(() => config_(), /Unknown word list \$constructor/, 'not a list: inherited object names');
+CONFIG.operations = [{ name: 'Price', query: 'subject:"$USD" $codes', label: 'Price' }];
+assert(config_().operations[0].query.startsWith('subject:"$USD" subject:('), 'a capital after $ stays as written');
 // A query that finds nothing is pointed out in the dry run: usually a wrong address.
 CONFIG.operations = [{ name: 'Empty', query: 'nothing-like-this', label: 'Empty' }];
 CONFIG.operations.push({ name: 'No invitations', query: 'nothing-like-this', trash: true });

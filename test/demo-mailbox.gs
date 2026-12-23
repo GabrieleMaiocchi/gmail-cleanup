@@ -103,7 +103,7 @@ function seed() {
   const labels = {};
   let next = Number(props.getProperty('seedNext') || 0);
   // A fresh start on a mailbox that still holds the last rehearsal would put every message in twice.
-  if (!next && ((Gmail.Users.Messages.list('me', { q: '"Demo message"', maxResults: 1 }) || {}).messages || []).length) {
+  if (!next && ((Gmail.Users.Messages.list('me', { q: '"Demo message"', maxResults: 1, includeSpamTrash: true }) || {}).messages || []).length) {
     return console.log('The mailbox still holds demo messages: run reset() until it prints "Reset done", empty the trash, then seed().');
   }
   if (!next) secretFilter_();

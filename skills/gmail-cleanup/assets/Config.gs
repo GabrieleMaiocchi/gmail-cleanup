@@ -9,7 +9,7 @@
 //   filter: 'query'      (the same, with its own query: Offers, without newer_than:30d)
 // Word lists, usable in any query as $name, English and Italian words included:
 //   $invoices $bookings $codes $shipping $signin $security $applications $jobalerts $people
-//   e.g. '$codes older_than:7d', 'from:(google.com) -$signin', 'is:important -$people'
+//   only lowercase names are lists ("$USD" stays as written); e.g. '$codes older_than:7d', 'from:(google.com) -$signin', 'is:important -$people'
 // Optional: limit: 20000 (most messages per operation), sample: 150 (messages read for each report).
 
 const CONFIG = {
