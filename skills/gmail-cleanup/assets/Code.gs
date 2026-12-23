@@ -312,8 +312,7 @@ function checkSecurity_() {
   filters.forEach(function (f) {
     const c = f.criteria || {};
     const a = f.action || {};
-    const criteria = [c.from && 'from: ' + c.from, c.to && 'to: ' + c.to, c.subject && 'subject: ' + c.subject, c.query && 'query: ' + c.query]
-      .filter(Boolean).join(' | ');
+    const criteria = filterCriteria_(c);
     const actions = [
       (a.addLabelIds || []).map(function (id) { return '+' + (names[id] || id); }).join(' '),
       (a.removeLabelIds || []).map(function (id) { return '-' + (names[id] || id); }).join(' '),
@@ -448,6 +447,43 @@ function headers_(id) {
     headersById[id] = headers;
   }
   return headersById[id];
+}
+
+// What the filter report may show: search operators, company addresses and domains, and subjects as
+// the other reports print them (privateSubject_). A person's address becomes [person at gmail.com], any
+// other name [name], free search words [text]: people never reach the chat. Forwarding addresses are
+// printed elsewhere, as they are: the owner must see where their mail goes.
+function filterCriteria_(c) {
+  return [c.from && 'from: ' + hideSenders_(c.from), c.to && 'to: ' + hideSenders_(c.to),
+    c.subject && 'subject: ' + privateSubject_(c.subject), c.query && 'query: ' + hideQuery_(c.query)].filter(Boolean).join(' | ');
+}
+
+// Every word of a from/to value: a company address or domain stays (bank.it, news@bank.it), anything
+// else is hidden. A domain must end in a country code or a common ending, so "mario.rossi" is a name.
+function hideSenders_(value) {
+  return value.replace(/[^\s(){}"]+/g, function (word) {
+    if (/^(OR|AND)$/.test(word)) return word;
+    const m = /^(-?)(?:[^@\s]+@)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/i.exec(word);
+    if (!m) return '[name]';
+    const domain = m[2].toLowerCase();
+    if (PERSONAL.test(domain)) return m[1] + '[person at ' + domain + ']';
+    return /\.([a-z]{2}|com|net|org|info|biz|eu|io|app)$/.test(domain) ? word : m[1] + '[name]';
+  });
+}
+
+// A filter's query: senders as above, subjects as privateSubject_, generic operators (category:, is:,
+// older_than:, ...) and labels as they are (the report shows label names in the actions too), the
+// values of the others (filename:, ...), free words and quoted phrases as [text].
+// Limit, the same as the census: a person writing from a domain of their own looks like a company.
+function hideQuery_(query) {
+  return query.replace(/(-?)(\w+):(\([^)]*\)|"[^"]*"|[^\s()]+)|"[^"]*"|[^\s()"]+/g, function (all, neg, op, value) {
+    if (op) {
+      if (/^(from|to|cc|bcc|deliveredto|list)$/i.test(op)) return neg + op + ':' + hideSenders_(value);
+      if (/^subject$/i.test(op)) return neg + op + ':' + privateSubject_(value);
+      return /^(is|has|in|category|label|older_than|newer_than|older|newer|larger|smaller|size)$/i.test(op) ? all : neg + op + ':[text]';
+    }
+    return /^-?(OR|AND)$/.test(all) ? all : '[text]';
+  });
 }
 
 // Prints the senders grouped by domain and a few subjects, in two lines, so the log is short to paste:
