@@ -38,7 +38,7 @@ Buttons are in bold, with Google's Italian name in parentheses: "**Run** (**Eseg
 The project already has **Code.gs** (in Italian: **Codice.gs**: wherever these steps say Code.gs, click that file).
 
 1. Click **appsscript.json**, click in the code, **Ctrl+A** (Mac: Cmd+A), **Ctrl+V**.
-2. Open in a new tab **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/main/skills/gmail-cleanup/assets/Code.gs**: **Ctrl+A**, **Ctrl+C**. Back in the script: **Code.gs**, click in the code, **Ctrl+A**, **Ctrl+V**.
+2. Open in a new tab **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/v1.0.6/skills/gmail-cleanup/assets/Code.gs**: **Ctrl+A**, **Ctrl+C**. Back in the script: **Code.gs**, click in the code, **Ctrl+A**, **Ctrl+V**.
 3. **+** next to **Files** (**File**) → **Script**, type **Config**, Enter. Ctrl+A in the new file, paste.
 4. **Ctrl+S** to save.
 
