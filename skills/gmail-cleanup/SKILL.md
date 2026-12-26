@@ -79,7 +79,7 @@ Permissions: `gmail.modify`, `gmail.settings.basic`, `script.scriptapp`, never o
 |---|---|
 | `assets/Code.gs` | the program, never edited, never written in the chat. The owner copies it from **https://raw.githubusercontent.com/GabrieleMaiocchi/gmail-cleanup/main/skills/gmail-cleanup/assets/Code.gs** |
 | `assets/Config.gs` | the configuration: options and `$` word lists. Rewritten in full, with a new `name`, every time |
-| `assets/appsscript.json` | handed over as is, except `timeZone`: the owner's (`Europe/Rome`) |
+| `assets/appsscript.json` | handed over as is, except `timeZone`: the owner's (`Europe/Rome`). No comment or title inside the code block: JSON allows none, so it starts with `{` |
 | `references/installation.md` | the owner's steps, translated |
 | `references/senders.md` | common senders by genre |
 | `references/queries.md` | the queries |
