@@ -100,7 +100,7 @@ Copy the message into the chat, or send a screenshot. Google may show it in Ital
 | Message | Fix |
 |---|---|
 | "Sorry, unable to open the file at this time" | Several accounts signed in: private window (step 0). |
-| An error in `appsscript.json`, which starts with `//` | Code.gs went into it: paste the chat's `appsscript.json` there again (Ctrl+A, Ctrl+V), then Code.gs from its link (step 2.2) into Code.gs, save. |
+| An error in `appsscript.json`, which starts with `//` | Code.gs or the instructions went into it: copy the chat's `appsscript.json` and paste it there (Ctrl+A, Ctrl+V), then put Code.gs (from its link, step 2.2) and the chat's last instructions (Config) back in their files, save. |
 | "Gmail is not defined" | Paste `appsscript.json` again and save. |
 | "SyntaxError" | A file was pasted only in part: paste it again and save. |
 | "Cannot read properties of null", or the assistant says the version is different | Copy Code.gs again from its link (step 2.2), paste, save, run again. |
