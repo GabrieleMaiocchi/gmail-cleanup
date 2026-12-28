@@ -71,7 +71,7 @@ Shipping notices from shops (Amazon "your order has shipped") are disposable too
 
 | Query | Action |
 |---|---|
-| `category:updates in:inbox older_than:1m -is:starred -label:<bookings label> -label:<security label>` | archive |
+| `category:updates in:inbox older_than:1m -is:starred -label:<bookings label> -label:<security label> -label:<health label> -label:<public offices label>` (appointments can be months ahead) | archive |
 | `label:offers older_than:30d` (or the promotions query with `older_than:7d` without Offers) | trash, `evenIfLabeled` |
 | every disposable mail query | trash, `evenIfLabeled` |
 | `label:<job alerts label> older_than:1m` | trash, `evenIfLabeled` |
