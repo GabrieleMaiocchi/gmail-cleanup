@@ -43,7 +43,7 @@ The automatic tests (`test/code.test.js`) check the logic against a fake Gmail. 
 - [ ] Summary table before the confirmation, with the "Arrives in" column.
 - [ ] `run()`: "After" shows the count before too; "Left in the Inbox without a label" gives an exact count and holds only people and the few the plan left on purpose.
 - [ ] Gmail: colored labels, Offers holds only the last 30 days, the Inbox holds only what the plan said, and all of it: `label:viaggi-prenotazioni -in:inbox` and `label:enti-pubblici -in:inbox` find nothing.
-- [ ] No security alert in the trash: `in:trash ("nuovo accesso" OR "avviso di sicurezza" OR "usato per accedere")` finds nothing.
+- [ ] No security alert in the trash: `in:trash subject:("nuovo accesso" OR "avviso di sicurezza" OR "usato per accedere" OR "new sign-in" OR "security alert")` finds nothing.
 - [ ] "Check before closing": the chat gives the steps in full; `in:trash label:gmail-cleanup-trashed` shows the trashed mail; `undo()` restores it, `finish()` closes the cycle.
 - [ ] The last message, with `finish()`, has the before and after line, the optional checklist and the final resume note.
 
