@@ -115,6 +115,7 @@ Copy the message into the chat, or send a screenshot. Google may show it in Ital
 | "Quota exceeded" or "Rate Limit Exceeded" | The program already waited a minute: wait another and run again. |
 | "Service invoked too many times" | Google's daily limit: try again tomorrow. |
 | "Server error" | Wait a minute and try again. |
+| "The connection to the server was lost" ("La connessione al server si è interrotta") | The editor lost Google for a moment; the run may go on. Reload the page, check Config.gs is saved, then open **Executions** (Esecuzioni): copy the log of a finished run, or run the function again. |
 
 ## To remove everything
 

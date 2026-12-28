@@ -48,15 +48,16 @@ const PERSONAL_QUERY = '-' + PEOPLE;
 const WORDS = {
   invoices: 'subject:(invoice OR receipt OR "credit note" OR fattura OR fatture OR ricevuta OR "nota di credito")',
   bookings: 'subject:(ticket OR booking OR reservation OR confirmation OR "check-in" OR boarding OR itinerary OR refund OR ' +
-    'cancellation OR biglietto OR prenotazione OR conferma OR imbarco OR itinerario OR rimborso OR cancellazione OR annullamento OR PNR)',
+    'cancellation OR biglietto OR prenotazione OR conferma OR riepilogo OR imbarco OR itinerario OR rimborso OR cancellazione OR ' +
+    'annullamento OR PNR)',
   codes: 'subject:("verification code" OR "security code" OR "sign-in code" OR "login code" OR OTP OR "one-time" OR ' +
     '"codice di verifica" OR "codice di accesso" OR "codice di sicurezza")',
   shipping: 'subject:(shipped OR shipment OR "out for delivery" OR delivered OR tracking OR parcel OR spedito OR spedizione OR ' +
     '"in consegna" OR consegnato OR pacco OR tracciamento)',
   // Security alerts: never deleted, they get their own label (references/queries.md).
   signin: 'subject:("new sign-in" OR "security alert" OR "new login" OR "new device" OR "used to sign in" OR ' +
-    '"password changed" OR "nuovo accesso" OR "avviso di sicurezza" OR "accesso effettuato" OR "usato per accedere" OR ' +
-    '"password modificata")',
+    '"password changed" OR passkey OR "nuovo accesso" OR "nuovo dispositivo" OR "avviso di sicurezza" OR "accesso effettuato" OR ' +
+    '"usato per accedere" OR "password modificata" OR "password reimpostata")',
   security: 'subject:(password OR security OR "sign-in" OR code OR sicurezza OR accesso OR codice)',
   applications: 'subject:("application received" OR "job application" OR "your application" OR "thank you for applying" OR ' +
     'candidatura OR "percorso di selezione")',

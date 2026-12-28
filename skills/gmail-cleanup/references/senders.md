@@ -32,6 +32,7 @@ Sorted without asking, when they appear in the census. Domains are examples: use
 | Social (to delete) | LinkedIn | messages-noreply@linkedin.com, invitations@linkedin.com, notifications-noreply@linkedin.com |
 | Social (to delete) | Instagram, TikTok, X | mail.instagram.com, tiktok.com, x.com |
 | Never important | Shops and services | amazon.*, ebay.*, netflix.com, spotify.com, primevideo.com, github.com, accounts.google.com |
+| Ask | Project activity | notifications@github.com, gitlab.com: reviews and comments on the owner's projects, not account mail. Ask Work or label only, never under Accounts and services with the rest of github.com |
 
 ## Personal choices (always ask)
 
