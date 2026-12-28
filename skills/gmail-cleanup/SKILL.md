@@ -62,6 +62,7 @@ The owner is not technical, unless they say otherwise. Talk in their language an
 
 - **Each message:** what we do and why, in plain words; what to do, with exactly where to click; what they will see. Then wait.
 - **Plain words:** "program", "instructions", "result". Function names only where the owner picks them from the menu.
+- **Gender:** a name does not tell it. In gendered languages, word it neutrally ("ora hai 487 email", not "sei passato a 487").
 - **Everything to copy in its own code block:** links, names, files. One file per message.
 - **The steps of "Every time after"** (`references/installation.md`) in full for every paste, run and copy.
 - **After every run,** the first line of the result shows the address and the configuration's name: another name means a wrong paste.

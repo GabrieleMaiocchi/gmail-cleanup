@@ -7,7 +7,7 @@ Templates: fill `<...>` with the senders of the census (`senders.md`). `$name` i
 - **Senders as the census shows them:** its main domain (`indeed.com`, `uber.com`), not guessed addresses. A sub-address only to split one company in two (`jobalerts-noreply@linkedin.com`).
 - **Positive sender lists** (`from:(a.com OR b.com)`), not long `-subject:(...)` exclusions: filters often ignore those.
 - **Genre labels add `-category:promotions`**, so a shop's adverts go to Offers or the trash, not to its label.
-- **Label-only labels add `-$signin`**, so a bank's or a shop's security alert is not archived: it stays in the Inbox, under Security alerts.
+- **Label-only labels add `-$signin`**, so a bank's or a shop's security alert is not archived: it stays in the Inbox, under Security alerts. They also leave out what another Inbox label takes: Travel adds `-$bookings`, Invoices leaves out the Travel, Health and Public offices senders, so a ticket or a pagoPA receipt is not archived.
 - **Deletions:** the script adds `-is:starred -has:userlabels` (only `-is:starred` with `evenIfLabeled`): never write them. Add `-is:important` when a deletion selects by category.
 - **Sub-labels** in search: `Work/Job alerts` → `label:work-job-alerts`. Excluding a parent does not exclude its children.
 
@@ -19,9 +19,9 @@ Templates: fill `<...>` with the senders of the census (`senders.md`). `$name` i
 | Work | `from:(<addresses of colleagues and clients>)` | Inbox |
 | Security alerts | `$signin` | Inbox |
 | Finance | `from:(<banks, payment apps, insurers, all their domains>) -category:promotions -$signin` | label only |
-| Invoices | `($invoices OR from:(invoice OR billing)) -subject:(baggage OR bagaglio OR "prenotazione ricevuta" OR "candidatura ricevuta") -from:(<business.amazon.* domains>)` | label only |
+| Invoices | `($invoices OR from:(invoice OR billing)) -subject:(baggage OR bagaglio OR "prenotazione ricevuta" OR "candidatura ricevuta") -from:(<business.amazon.* domains, Travel, Health and Public offices senders>)` | label only |
 | Shopping | `(from:(<shops, food delivery>) OR from:"Uber Eats") -category:promotions -$signin` | label only |
-| Travel | `from:(<transport, accommodation, rides>) -from:"Uber Eats" -category:promotions -$signin` | label only |
+| Travel | `from:(<transport, accommodation, rides>) -from:"Uber Eats" -category:promotions -$signin -$bookings` | label only |
 | Travel/Bookings | `from:(<Travel senders>) $bookings` | Inbox |
 | Health | `from:(<hospitals, clinics, labs, health service>) -category:promotions` | Inbox |
 | Public offices | `from:(<pensions, tax office, region, town hall, pagopa>) -category:promotions` | Inbox |

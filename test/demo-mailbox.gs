@@ -77,6 +77,8 @@ const SENDERS = [
   // Travel: tickets and bookings, kept
   { from: 'Trenitalia <noreply@trenitalia.it>', cat: 'UPDATES', n: 20, subjects: ['Il tuo biglietto', 'Ricevuta acquisto PNR X7K2LP'], unread: 10, label: 'Viaggi' },
   { from: 'Booking.com <noreply@booking.com>', cat: 'UPDATES', n: 10, subjects: ['Prenotazione confermata a Firenze', 'La tua prenotazione 3456789012'], unread: 10, important: 60 },
+  // Rides: Travel without a booking word, from the same domain as Uber Eats
+  { from: 'Uber <noreply@uber.com>', cat: 'UPDATES', n: 10, subjects: ['Il tuo viaggio di martedì con Uber', 'Valuta il tuo autista'], unread: 30 },
   { from: 'Uber Eats <uber@uber.com>', cat: 'UPDATES', n: 30, subjects: ['Your receipt from Uber Eats', 'Il tuo ordine è in arrivo'], unread: 40 },
   // Job alerts and newsletters
   { from: 'Indeed <alert@indeed.com>', cat: 'UPDATES', n: 25, subjects: ['Nuove offerte: impiegata amministrativa'], unread: 85 },
