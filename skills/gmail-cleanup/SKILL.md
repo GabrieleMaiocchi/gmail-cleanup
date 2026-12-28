@@ -148,7 +148,7 @@ The plan holds:
 One configuration (`name: 'Configuration 2 of 2: cleanup'`) with the whole plan, queries from `references/queries.md`:
 
 1. **Labels:** one operation each, `filter: true`, plus `archive: true, markRead: true` when label only. Offers included.
-2. **Deletions**, `trash: true`, each with its name: promotions; Updates noise (and the rest, full path only: without labels nothing protects transactions there); social; old job alerts; leftover newsletters and Primary companies by `from:` list with `filter: true`; disposable mail with `evenIfLabeled: true`; storage groups if chosen (attachments to keep are downloaded to the computer first).
+2. **Deletions**, `trash: true`, each with its name: promotions; Updates noise (and the rest, full path only: without labels nothing protects transactions there); social; old job alerts; leftover newsletters and Primary companies by `from:` list with `filter: true`; disposable mail with `evenIfLabeled: true` (not past invitations); storage groups if chosen (attachments to keep are downloaded to the computer first).
 3. **Importance:** `important: false` on the importance query.
 4. **Maintenance:** never empty unless the owner refused it. What it trashes gets `Gmail Cleanup/Trashed`, so it can be undone.
 
